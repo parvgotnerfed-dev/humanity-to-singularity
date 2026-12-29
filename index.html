@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f15">
+<title>Humanity to Singularity</title>
+<link rel="icon" href="./assets/sun.svg">
+<link rel="preload" href="./assets/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/east.webp" as="image">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+ <button id="brand" data-do="home" title="Return to the map"><img src="./assets/sun.svg" alt=""><span>Humanity <i>to</i> Singularity</span></button>
+ <nav id="nav" aria-label="Views"></nav>
+ <div id="tools" class="row"></div>
+</header>
+<main id="stage">
+ <canvas id="terrain" aria-label="Geographic relief, territories and routes"></canvas>
+ <div id="vignette"></div>
+ <svg id="lines" aria-hidden="true"></svg>
+ <div id="pins"></div>
+ <section id="epoch"></section>
+ <div id="rose" aria-hidden="true"></div>
+ <section id="graphbar"></section>
+ <aside id="sim"></aside>
+ <div id="guide"></div>
+ <div id="controls"></div>
+ <aside id="card" aria-label="Intelligence" hidden></aside>
+ <div id="toast" role="status" hidden></div>
+</main>
+<footer id="time"></footer>
+<dialog id="modal"><div id="sheet"></div></dialog>
+<audio id="music" src="./assets/dusk.mp3" preload="none"></audio>
+<script type="module" src="./app.mjs"></script>
+</body></html>

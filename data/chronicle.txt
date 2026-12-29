@@ -1,0 +1,240 @@
+# id year longitude latitude kind | title | place or actors | intelligence | incoming typed links (see engine.mjs)
+uruk -3300 45.64 31.32 c|Mesopotamia|Uruk · Sumer|Canals fed a growing city. Grain, labor and livestock moved through storehouses that needed a way to keep count.|
+harappa -3300 72.86 30.63 c|Indus Valley|Early Harappa · Ravi plain|Potters marked vessels and craftspeople worked beads. Settlements along the Indus system began sharing techniques.|
+script -3200 45.62 31.3 i|Writing on clay|Uruk · Sumer|Accountants pressed signs into clay. Over centuries their notation developed into cuneiform.|uruk:d
+egypt -3100 31.8 26.32 c|Two lands, one crown|Abydos · Early Egypt|A royal court drew Upper and Lower Egypt together. Narmer’s palette depicts power over both lands.|
+elam -3050 48.26 32.19 c|Proto-Elamite accounts|Susa · Iranian plateau|Clerks used a distinct, still poorly understood notation. Tablets travelled across a network of settlements.|script:h
+caral -3000 -77.52 -10.89 c|Caral and the coast|Supe Valley · Andes|River farmers grew cotton. Coastal communities used it for nets and sent marine food inland. Monumental platforms rose in the valley.|
+liang -3000 120.01 30.4 c|Liangzhu’s waterworks|Lower Yangtze · Liangzhu|Dams and channels supported rice fields and an urban center known for finely carved ritual jade.|
+stone -2900 -1.83 51.18 t|A gathering at Stonehenge|Britain · Salisbury Plain|Communities dug a circular enclosure. Later builders hauled stones over long distances to transform the site.|
+dyn -2850 46.26 31.03 c|Sumerian city-states|Ur · Southern Mesopotamia|Rival courts contested farmland and waterways. Temple and palace households maintained records on clay.|uruk:d script:g
+old -2686 31.25 29.85 c|Old Kingdom|Memphis · Egypt|The court mobilized grain, labor and expert stoneworkers on an unprecedented scale.|egypt:d
+djoser -2650 31.22 29.87 i|The step pyramid|Saqqara · Djoser’s court|A stepped mass of limestone turned a royal tomb into a monumental stone complex.|old:d
+mature -2600 68.14 27.33 c|Cities of the Indus|Mohenjo-daro · Harappans|Builders shared brick proportions. Covered drains, seals and standardized weights connected urban neighborhoods to regional markets.|harappa:d
+giza -2560 31.13 29.98 t|Khufu’s pyramid|Giza · Egypt|Crews quarried stone and shipped limestone by water. Their camps reveal the logistics behind the royal tomb.|djoser:g old:d
+kerma -2500 30.4 19.61 c|Kingdom of Kerma|Nubia · Upper Nile|A powerful center linked Nile communities with African trade to the south. Relations with Egypt ranged from commerce to war.|old:b
+dhol -2450 70.21 23.88 i|Reservoirs of Dholavira|Kutch · Harappans|Stone channels captured seasonal runoff. Reservoirs let a major city operate in a dry landscape.|mature:d
+meluhha -2400 50.55 26.2 r|The Meluhha trade|Dilmun · Persian Gulf|Harappan beads and seals reached western Asia. Gulf ports linked the Indus coast to Mesopotamian markets.|mature:b dyn:b
+lagash -2400 46.4 31.41 w|Lagash and Umma|Gu’edena · Sumer|A disputed strip of irrigated land drew neighboring cities into repeated fighting recorded on monuments.|dyn:r
+akkad -2334 44.4 33.1 c|Sargon’s empire|Akkad · Mesopotamia|Sargon defeated rivals across Sumer. Governors and garrisons tied several city-states to one court.|lagash:h dyn:r
+guti -2150 44.2 34.9 t|Akkadian power fragments|Zagros foothills · Akkad|Regional rivals and Gutian incursions weakened central control. The role of drought remains debated.|akkad:d
+ur3 -2112 46.1 30.96 c|Third Dynasty of Ur|Ur · Sumer|Ur-Nammu consolidated southern cities. A vast bureaucracy documented work, fields and taxes.|guti:d script:g
+middle -2055 32.6 25.7 c|Reunification at Thebes|Middle Kingdom · Egypt|After regional division, Theban rulers reunited Egypt and extended state power into Nubia.|old:h kerma:r
+maya -2000 -89.8 17.4 c|Early Maya communities|Mesoamerica · Maya lowlands|Farming and seasonal gathering gradually supported more settled communities. Many distinct Maya polities would develop.|
+minoan -1950 25.16 35.3 c|Palaces on Crete|Knossos · Minoans|Palace centers organized storage and craft production. Sea traffic brought Crete into contact with Egypt and the Levant.|middle:b
+indusShift -1900 72.85 30.63 t|Harappan cities disperse|Punjab · Late Harappans|Many cities shrank as settlement shifted. River changes and weaker exchange networks are among several explanations.|mature:d meluhha:h dhol:h
+babylon -1792 44.42 32.54 p|Hammurabi|Babylon · Amorite dynasty|Conquest brought much of Mesopotamia under Babylon. A carved law collection presented the king as a judge.|ur3:h script:g
+hittite -1650 34.62 40.02 c|Hittite kingdom|Hattusa · Anatolia|Anatolian rulers built a kingdom around a fortified capital. Armies and envoys pushed south toward Syria.|
+shang -1600 114.32 36.12 c|Shang dynasty|Yellow River · China|Bronze workshops supplied royal rituals. Later oracle bones preserve questions about rain, harvests and war.|liang:h
+hyksos -1600 31.82 30.79 c|Hyksos rule in the Delta|Avaris · Egypt|A dynasty with roots in western Asia ruled the eastern Delta. Thebes became its main southern rival.|middle:h
+new -1550 32.61 25.72 c|Egypt’s New Kingdom|Thebes · Egypt|Ahmose drove the Hyksos from Avaris. Successors pushed into Nubia and the Levant.|hyksos:r kerma:r
+vedic -1500 75.1 31.5 t|Vedic oral traditions|Northwestern South Asia|Poets composed and transmitted Sanskrit hymns orally. The texts preserve a changing pastoral and agricultural world.|indusShift:h
+olmec -1500 -94.79 17.75 c|Olmec centers|San Lorenzo · Gulf coast|River transport moved enormous basalt blocks. Carvers transformed them into monumental portraits.|
+Q733364 -1457 35.18 32.58 w|Battle of Megiddo|Egypt and a Canaanite coalition|Thutmose III took a mountain route and besieged the city. Egyptian tribute networks expanded in the Levant.|new:r
+amarna -1350 30.9 27.65 b|The Amarna letters|Egypt and western Asia|Courts negotiated gifts, marriage and security in Akkadian. Clay letters preserve a diplomatic network.|script:g new:b hittite:b babylon:h
+Q203729 -1274 36.5 34.55 w|Battle of Kadesh|Egypt and the Hittites|Ramesses II and Muwatalli II fought for control of a Syrian stronghold. Neither eliminated the other’s influence.|Q733364:h hittite:r new:r
+kadesh -1259 34.62 40.02 b|Egyptian–Hittite peace|Hattusa and Egypt|The courts pledged peace and mutual aid. Copies in two languages preserve the terms.|Q203729:b amarna:b
+lapita -1200 167.2 -17.7 c|Lapita voyagers|Vanuatu · Pacific|Sailors carried crops, animals and distinctive pottery into Remote Oceania. Settlements spread east by sea.|
+collapse -1200 35.78 35.6 t|Bronze Age networks fracture|Ugarit · Eastern Mediterranean|Palace centers fell and trade contracted unevenly. Conflict, migration and drought interacted in ways still debated.|hittite:h amarna:h minoan:h
+iron -1100 36.5 36.1 i|Ironworking spreads|Anatolia and the Levant|Smiths learned to work local ores more widely. Iron tools and weapons spread alongside bronze over centuries.|collapse:h
+phoen -1050 35.2 33.27 c|Phoenician sea routes|Tyre · Levant|Merchant cities built maritime networks. Traders carried alphabetic writing across the Mediterranean.|collapse:h
+zhou -1046 107.7 34.4 c|Zhou overthrow the Shang|Wei Valley · China|The victors justified a change of dynasty through the Mandate of Heaven. Regional rulers later gained autonomy.|shang:r
+assyria -911 43.26 36.35 c|Neo-Assyrian expansion|Northern Mesopotamia|Roads, siegecraft, deportations and tribute helped Assyrian kings dominate much of western Asia.|iron:g babylon:h collapse:h
+chavin -900 -77.18 -9.59 c|Chavín de Huántar|Central Andes|A ceremonial complex drew visitors from different ecological zones. Shared imagery spread along pilgrimage routes.|caral:h
+kush -800 31.8 18.5 c|Kushite kings|Napata · Nubia|Rulers from the south took Egypt’s throne as the 25th Dynasty. Assyrian invasions later pushed them back.|new:h kerma:h assyria:r
+carthage -800 10.32 36.85 c|Carthage|Phoenician North Africa|A settlement linked to Tyre grew into a western Mediterranean trading power with fleets and overseas allies.|phoen:b
+greek -775 23.73 37.97 c|Greek city-states|Aegean · Athens|Communities formed independent poleis. Greeks adapted a Phoenician alphabet to represent vowel sounds.|phoen:g
+rome -750 12.49 41.89 c|Early Rome|Latium · Italy|Hill settlements developed into a city on the Tiber. River crossings connected inland and coastal trade.|greek:b
+bab2 -612 43.15 36.35 w|Nineveh falls|Babylonians and Medes|The allies sacked an Assyrian capital. Babylon became the dominant power farther south.|assyria:r
+buddha -500 83.04 25.38 p|Gautama Buddha|Ganges plain · Sarnath|Teachings on suffering and liberation attracted monastic communities. His precise dates are disputed.|vedic:h
+persia -550 52.88 30.2 c|Cyrus and the Achaemenids|Persis · Iran|Cyrus overthrew Median rule, then took Babylon. Persian kings governed through provinces and regional elites.|bab2:r
+confucius -551 116.99 35.6 p|Confucius|Lu · Eastern Zhou|In a divided political world, the teacher argued that rulers should cultivate ritual, learning and humane conduct.|zhou:h
+republic -509 12.48 41.9 c|Roman Republic|Rome · Italy|Roman tradition dates the end of monarchy to this period. Elected magistrates and the Senate competed for power.|rome:d
+Q31900 -490 23.97 38.12 w|Battle of Marathon|Athens, Plataea and Persia|A Greek force defeated a Persian landing. A much larger invasion followed a decade later.|persia:r greek:r
+Q178850 -480 23.5 37.95 w|Battle of Salamis|Greek alliance and Persia|A naval defeat in narrow waters undermined Xerxes’ campaign. Athens emerged with growing maritime power.|Q31900:r
+socrates -469 23.727 37.975 p|Socrates|Athens · Greece|His questioning of moral claims shaped a generation of students. His trial and death anchor several of Plato’s dialogues.|greek:h
+pelo -431 22.43 37.08 w|Peloponnesian War|Sparta and Athens|Rival alliances fought for 27 years. Sparta’s victory ended Athenian imperial dominance.|Q178850:h
+plato -427 23.7 37.99 p|Plato|Athens · Academy|Socrates became a central voice in his dialogues. Plato founded the Academy, where Aristotle studied.|socrates:m
+aristotle -384 23.5 40.33 p|Aristotle|Stagira · Greece|After studying at Plato’s Academy he tutored the young Macedonian prince Alexander.|plato:m
+alex -356 22.52 40.76 p|Alexander the Great|Pella · Macedon|Philip’s army and alliances gave Alexander the means to invade Persia. Aristotle had been his tutor.|aristotle:m pelo:h
+Q201526 -333 36.2 36.8 w|Battle of Issus|Macedon and Persia|Alexander broke Darius III’s line and turned south to secure the Mediterranean coast.|alex:r persia:r
+Q179670 -331 43.25 36.36 w|Battle of Gaugamela|Macedon and Persia|Darius III withdrew. The road to Babylon and the Achaemenid royal capitals opened to Alexander.|Q201526:r alex:r
+Q213074 -326 73.5 32.8 w|Battle of the Hydaspes|Macedon and Porus|Alexander defeated Porus but kept him as a regional ruler. His troops soon resisted marching farther east.|Q179670:r
+hellen -323 44.42 32.54 t|The successor kingdoms|Babylon · Macedonian generals|Alexander died without an uncontested successor. Rival dynasties divided the empire and founded new centers of Greek learning.|Q179670:d Q213074:h
+maurya -321 85.15 25.6 c|Mauryan unification|Pataliputra · Magadha|Chandragupta took power in the Ganges plain. A later settlement with Seleucus secured a northwestern frontier.|hellen:b Q213074:h
+euclid -300 29.9 31.2 p|Euclid|Alexandria · Ptolemaic Egypt|The Elements assembled geometric propositions into a sequence of proofs used for centuries.|hellen:g
+ashoka -268 85.13 25.6 p|Ashoka|Mauryan court · India|Chandragupta’s grandson ruled an extensive empire. His inscriptions made royal policy visible along roads and frontiers.|maurya:d
+kalinga -261 85.83 20.2 w|Kalinga War|Mauryas and Kalinga|An inscription records the king’s remorse over deaths and deportations after the conquest.|ashoka:r
+edicts -250 77.74 23.48 t|Ashoka’s edicts|South Asia · Mauryan Empire|Rock and pillar texts urged restraint and welfare. Royal support helped Buddhist communities expand.|kalinga:d buddha:g
+punic -264 15.55 38.18 w|Punic Wars|Rome and Carthage|A struggle over Sicily became three wars over western Mediterranean power. Rome built a large fleet.|republic:r carthage:r
+qin -221 108.7 34.32 c|Qin unification|Xianyang · China|Qin conquered the other Warring States. Officials standardized weights and script across the empire.|zhou:h
+Q179591 -216 16.13 41.31 w|Battle of Cannae|Carthage and Rome|Hannibal surrounded a much larger Roman army. Rome raised new forces and avoided another such engagement.|punic:r
+Q200056 -202 9.28 36.12 w|Battle of Zama|Rome and Carthage|Scipio defeated Hannibal. The ensuing settlement restricted Carthaginian military power.|Q179591:r
+han -202 108.94 34.25 c|Han dynasty|Chang’an · China|Han rulers retained much Qin administration. Confucian texts gained a central role in elite education.|qin:d confucius:g
+silk -130 75.99 39.47 r|Silk Roads|Kashgar · Central Asia|Han diplomacy and caravan networks connected oasis towns. Silk, religious ideas and technologies moved in stages.|han:b hellen:b
+mayaCities -100 -89.92 17.75 c|El Mirador|Maya lowlands · Petén|Large platforms and causeways linked neighborhoods and ceremonial complexes before the Classic period.|maya:d olmec:h
+caesar -100 12.49 41.9 p|Julius Caesar|Rome · Republic|Campaigns in Gaul built a loyal army. Plutarch tells of Caesar measuring his achievements against Alexander’s.|alex:e republic:d Q200056:h
+rubicon -49 12.4 44.09 w|Crossing the Rubicon|Caesar and Pompey’s allies|Caesar brought troops into Italy in defiance of his opponents. Civil war ended in dictatorship and assassination.|caesar:r
+Q160387 -31 20.72 38.95 w|Battle of Actium|Octavian, Antony and Cleopatra|Octavian’s fleet defeated Antony and Cleopatra. Ptolemaic Egypt soon passed under Roman control.|rubicon:r hellen:h
+empire -27 12.49 41.89 c|Roman Empire|Rome · Augustus|Octavian received the title Augustus. Republican offices remained while power concentrated around one ruler.|Q160387:d
+teo 100 -98.84 19.69 c|Teotihuacan|Basin of Mexico|A planned city with large residential compounds became a center of obsidian production and long-distance exchange.|olmec:h
+paper 105 112.45 34.62 i|Papermaking improves|Luoyang · Han court|Paper predates Cai Lun, who is credited with improving its production. Fibrous sheets offered a portable writing surface.|han:d
+aksum 150 38.72 14.13 c|Aksum and the Red Sea|Horn of Africa · Adulis|Ivory and other goods passed through the port of Adulis. Aksum’s rulers later minted their own coins.|empire:b kush:h
+tikal 250 -89.62 17.22 c|Classic Maya courts|Tikal · Maya lowlands|Dynasties recorded accessions and alliances on carved monuments. City-states competed over tribute and routes.|mayaCities:d
+sasan 224 52.54 28.85 c|Sasanian Persia|Fars · Iran|Ardashir overthrew the Parthians. A new dynasty competed with Rome over Mesopotamia and Armenia.|persia:h empire:r
+gupta 320 85.1 25.6 c|Gupta dynasty|Northern India|Royal grants and patronage sustained Sanskrit scholarship, art and mathematical work across regional centers.|maurya:h
+constantine 330 28.98 41.01 t|Constantinople founded|Bosporus · Roman Empire|Constantine dedicated an imperial capital on the site of Byzantium, commanding routes between two seas.|empire:d
+entrada 378 -89.62 17.22 w|The arrival at Tikal|Tikal and Teotihuacan|Inscriptions record an outsider’s arrival and a king’s death on the same day. The degree of foreign control is debated.|teo:r tikal:d
+fall 476 12.2 44.4 t|Western imperial rule ends|Ravenna · Italy|Odoacer deposed Romulus Augustulus. Imperial government continued in the east while western kingdoms consolidated.|empire:d constantine:h
+ary 499 85.1 25.6 p|Aryabhata|Kusumapura · India|His treatise described mathematical procedures and explained the apparent movement of stars through Earth’s rotation.|gupta:g
+just 529 28.98 41.01 t|Justinian’s law code|Eastern Roman Empire|A commission gathered imperial laws. Later European jurists studied this compilation as a foundation of civil law.|constantine:d
+calak 562 -89.81 18.1 w|Tikal suffers defeat|Kaanul and its allies|A coalition associated with the Snake dynasty defeated Tikal. Dated monuments there grew scarce for generations.|entrada:h tikal:r
+perswar 602 38.5 37.15 w|Rome and Persia at war|Byzantines and Sasanians|A generation of invasions and counterattacks strained both empires before a settlement in 628.|sasan:r just:h
+tang 618 108.94 34.26 c|Tang dynasty|Chang’an · China|The capital drew merchants, envoys and monks. Roads through Central Asia carried texts in multiple languages.|han:h silk:b
+hijra 622 39.61 24.47 t|The Hijra|Mecca and Medina|Muhammad and his followers migrated to Medina. A new political and religious community took shape there.|
+zero 628 72.15 24.9 i|Arithmetic with zero|Brahmagupta · India|Brahmagupta gave rules for computing with zero and negative quantities. Indian works later circulated in Arabic.|ary:h gupta:g
+Q194226 636 35.94 32.81 w|Battle of Yarmouk|Rashidun and Byzantine armies|Defeat undermined Byzantine control of Syria. Arab armies secured major Levantine cities.|hijra:d perswar:h
+umay 661 36.3 33.51 c|Umayyad Caliphate|Damascus · Syria|Damascus became the center of a dynasty that extended its power across North Africa and into Iberia.|Q194226:d
+sriv 682 104.76 -2.99 c|Srivijaya|Sumatra · Maritime Southeast Asia|A port polity used alliances and naval power along the Malacca routes. Visiting monks studied Buddhist texts.|silk:b edicts:h
+tikalRise 695 -89.62 17.22 w|Tikal strikes back|Tikal and Calakmul|Jasaw Chan K’awiil defeated a Kaanul king. Tikal renewed temple building and royal commemorations.|calak:r
+nara 710 135.8 34.68 c|Nara capital|Yamato court · Japan|The court laid out a capital modeled on Tang planning. Buddhist monasteries gained political influence.|tang:e
+iberia 711 -5.44 36.13 w|Conquest of Iberia|Umayyad forces and Visigoths|Armies crossed from North Africa and displaced Visigothic rule over most of the peninsula.|umay:r fall:h
+abb 750 45.8 32 c|Abbasid revolution|Iraq and Khurasan|A coalition toppled the Umayyads. The new dynasty moved the center of power east toward Iraq.|umay:r
+Q492415 751 71.4 42.5 w|Battle of Talas|Tang and Abbasid forces|Abbasid forces prevailed in Central Asia. The familiar story that this battle alone spread paper is uncertain.|abb:r tang:r
+bag 762 44.37 33.31 c|Baghdad|Abbasid Caliphate|A new capital linked court patronage to merchants and scholars. Translators worked from Greek, Persian and Sanskrit texts.|abb:d silk:b paper:g
+vikings 793 -1.8 55.68 w|Lindisfarne raid|Norse raiders · Northumbria|The attack on a monastery became a marker of a wider era of seaborne raiding, trade and settlement.|
+charles 800 12.45 41.9 p|Charlemagne crowned|Franks · Rome|A papal coronation attached Roman imperial prestige to a Frankish kingdom in western Europe.|fall:h empire:e
+khmer 802 104.1 13.55 c|Angkorian kingdoms|Khmer · Cambodia|Rulers built temples and linked reservoirs to extensive settlements. Royal inscriptions drew on Sanskrit traditions.|gupta:g sriv:b
+algebra 820 44.37 33.31 i|Al-Khwarizmi’s algebra|Baghdad · Abbasid scholars|A systematic account of equations spread through translation. His arithmetic helped transmit Indian numerals westward.|bag:g zero:g euclid:g
+mayaShift 850 -90.2 16.7 t|Southern Maya cities decline|Petén · Maya region|Warfare, water stress and political fragmentation varied by city. Maya communities and languages endured.|tikalRise:h mayaCities:h
+gun 850 112.46 34.62 i|Gunpowder mixtures|Tang China|Alchemists described combustible mixtures. Military uses developed over subsequent centuries.|tang:g
+ghana 900 -7.97 15.77 c|Ghana and gold|Wagadu · Sahel|Rulers taxed trade across the Sahara. Gold from the south exchanged for salt and other goods.|umay:b
+chichen 900 -88.57 20.68 c|Chichén Itzá|Yucatán · Maya|A northern Maya center flourished through ceremonial authority and far-reaching exchange as southern courts declined.|mayaShift:h
+song 960 114.35 34.8 c|Song markets|Kaifeng · China|Expanding commerce encouraged banknotes, woodblock printing and specialized production.|tang:h paper:g
+kilwa 1000 39.52 -8.96 r|Swahili sea trade|Kilwa · East Africa|Coastal towns linked inland suppliers to merchants across the Indian Ocean. Gold supported the growth of Kilwa.|aksum:h sriv:b
+chola 1025 100.5 5.4 w|Chola naval expedition|Cholas and Srivijaya|Rajendra’s fleets struck ports around the straits. Tamil merchant networks remained active across the region.|sriv:r
+bi 1040 114.3 34.8 i|Bi Sheng’s movable type|Song China|Separate ceramic characters could be rearranged to print new pages. Woodblock printing remained widespread.|song:g paper:g
+Q83224 1066 0.49 50.91 w|Battle of Hastings|Normans and Anglo-Saxons|William’s victory brought a new landed elite to England. Castle construction secured contested territories.|vikings:h
+Q200032 1071 42.54 39.14 w|Battle of Manzikert|Seljuks and Byzantines|An emperor was captured. Civil conflict and further campaigns accelerated the loss of Byzantine Anatolia.|constantine:h
+crusade 1095 3.09 45.78 w|First Crusade|Clermont · Latin Christendom|Urban II called for an armed expedition. Crusaders captured Jerusalem in 1099 and established new lordships.|Q200032:d
+zimbabwe 1100 30.93 -20.27 c|Great Zimbabwe|Southern Africa|Cattle, gold and trade underpinned a political center of massive dry-stone enclosures. Goods reached the coast.|kilwa:b
+poly 1150 -149.43 -17.65 t|Eastern Polynesian voyaging|Society Islands · Pacific|Navigators used stars, swells and birds to settle distant archipelagos. Settlement dates differ by island.|lapita:h
+saladin 1187 35.45 32.8 w|Hattin|Ayyubids and Crusader states|Saladin defeated the main Frankish army. Jerusalem surrendered later that year.|crusade:r
+delhi 1206 77.18 28.52 c|Delhi Sultanate|Northern India|Former Ghurid commanders established a court in Delhi. Several dynasties would compete for the throne.|
+mongol 1206 109.5 48.7 p|Genghis Khan|Mongol steppe|Temüjin united rival groups under a new military organization. His successors expanded into Eurasia’s cities.|silk:h
+mali 1235 -8 12.6 c|Mali Empire|Manding · West Africa|Traditions associate Sunjata with the rise of Mali. Its rulers controlled access to major gold routes.|ghana:b
+Q369560 1258 44.36 33.31 w|Siege of Baghdad|Mongols and Abbasids|Hülegü’s army sacked the city and ended the Abbasid caliphate there. Scholarship continued at other centers.|mongol:r bag:r
+yuan 1279 116.4 39.91 c|Yuan unification|Mongol China|Kublai’s forces defeated the last Song resistance. Court networks connected China more closely to western Eurasia.|mongol:d song:r
+aot 1280 174.8 -41.3 t|Settlement of Aotearoa|Polynesian voyagers|Settlers adapted plants, fishing and social life to a cooler climate. Distinct Māori communities emerged.|poly:d
+ottoman 1300 30.18 40.02 c|Ottoman frontier|Northwestern Anatolia|Osman’s principality grew on a contested frontier. Successors seized towns and crossed into the Balkans.|Q200032:h
+musa 1324 31.26 30.05 p|Mansa Musa’s pilgrimage|Mali and Cairo|The ruler’s entourage spent gold on the way to Mecca. The journey advertised Mali’s wealth to distant courts.|mali:d
+mexica 1325 -99.13 19.43 c|Tenochtitlan|Mexica · Lake Texcoco|An island settlement became the center of a tribute empire through the Triple Alliance of 1428.|teo:h
+plague 1347 15.55 38.18 t|Black Death reaches Sicily|Mediterranean ports|Trade networks carried plague across continents. Mass mortality changed labor markets and bargaining power unevenly.|silk:b yuan:h
+ming 1368 118.8 32.06 c|Ming dynasty|Nanjing · China|Rebellion displaced Yuan rulers. The new court rebuilt tax systems and sponsored major maritime voyages.|yuan:r
+zheng 1405 118.8 32.1 p|Zheng He’s voyages|Ming fleets · Indian Ocean|Court fleets sailed to South Asia, Arabia and East Africa, exchanging gifts and asserting imperial prestige.|ming:d kilwa:b
+inca 1438 -71.97 -13.52 c|Inca expansion|Cusco · Andes|Pachacuti and successors integrated communities through roads, storehouses, labor obligations and resettlement.|chavin:h
+print 1450 8.27 50 i|Gutenberg’s press|Mainz · German lands|Metal type, oil-based ink and presses supported larger print runs in Europe. Printing had long histories in Asia.|paper:g bi:h
+Q160077 1453 28.97 41 w|Fall of Constantinople|Ottomans and Byzantines|Mehmed II breached the walls after a long siege. The city became an Ottoman capital and imperial port.|ottoman:r constantine:r gun:g
+songhai 1468 -3 16.77 c|Songhai takes Timbuktu|Niger bend · West Africa|Sunni Ali’s forces captured a major trading and scholarly center as Mali’s regional authority receded.|mali:r musa:h
+atlantic 1492 -74.5 24.03 t|Atlantic crossing|Taíno communities and Castile|Columbus’s voyage opened sustained transatlantic contact. Conquest, forced labor and disease devastated Indigenous communities.|iberia:h
+tord 1494 -5 41.5 b|Treaty of Tordesillas|Castile and Portugal|Two crowns divided claims to overseas lands without Indigenous consent. The line influenced Portuguese claims in Brazil.|atlantic:b
+daGama 1498 75.78 11.25 r|Sea route to Calicut|Portugal and the Zamorin|Da Gama rounded southern Africa into established Indian Ocean trade. Armed fleets soon contested port access.|kilwa:b tord:b
+safavid 1501 46.29 38.07 c|Safavid Iran|Tabriz · Iran|Ismail took Tabriz and declared Twelver Shiism the state religion. Rivalry with the Ottomans deepened.|ottoman:h
+luther 1517 12.65 51.86 p|Martin Luther|Wittenberg · Saxony|Criticism of indulgences spread through printed pamphlets. Religious reform became a struggle over political authority.|print:g
+azfall 1521 -99.13 19.43 w|Siege of Tenochtitlan|Mexica, Spanish and Indigenous allies|A siege, epidemic and regional alliances brought down the Mexica capital. Colonial Mexico City rose on the ruins.|atlantic:r mexica:r
+Q605321 1526 76.96 29.39 w|First Battle of Panipat|Babur and the Lodi Sultanate|Babur’s victory opened Delhi and Agra to his army, laying foundations for Mughal rule.|delhi:r gun:g
+caj 1532 -78.51 -7.16 w|Capture at Cajamarca|Inca and Spanish forces|Pizarro’s force captured Atahualpa after an Inca civil war. Indigenous resistance continued for decades.|inca:r atlantic:r
+mughal 1556 77.66 27.09 p|Akbar|Mughal India|Campaigns, marriage alliances and revenue reforms helped turn a contested throne into a large empire.|Q605321:d
+trade 1560 -1.24 5.09 r|Transatlantic slave trade expands|West Africa and the Americas|Plantations drove the forced transportation of millions of Africans. Merchants and empires profited from enslavement.|atlantic:d tord:h
+manila 1565 120.98 14.59 r|Manila galleon route|Philippines and New Spain|A Pacific return route connected American silver to Asian markets. Manila became its western hub after 1571.|azfall:b daGama:h
+Q165425 1571 21.3 38.2 w|Battle of Lepanto|Holy League and Ottomans|A coalition defeated the Ottoman fleet, but rebuilding was rapid. Venice eventually ceded Cyprus.|Q160077:h
+Q234188 1600 136.47 35.37 w|Battle of Sekigahara|Tokugawa and western coalition|Ieyasu’s victory cleared the path to a shogunate that governed Japan for more than two centuries.|nara:h
+eastIndia 1600 -0.08 51.51 r|East India Company|London · English merchants|A charter granted trading privileges. Fortified settlements and private armies later supported territorial rule in India.|daGama:b
+voc 1602 4.9 52.37 r|Dutch East India Company|Dutch Republic and Southeast Asia|The VOC combined commercial investment with military powers and used violence to enforce spice monopolies.|daGama:b
+science 1610 11.88 45.41 i|Galileo’s observations|Padua · Italy|A telescope revealed moons orbiting Jupiter. Printed reports challenged assumptions about the heavens.|print:g
+thirty 1618 14.42 50.09 w|Thirty Years’ War|Bohemia and central Europe|A revolt against Habsburg power drew religious and dynastic rivals into a devastating continental war.|luther:h
+qing 1644 116.39 39.91 c|Qing enter Beijing|Manchu forces and Ming loyalists|After rebels took Beijing, Manchu armies entered the city and established a new imperial center.|ming:r
+west 1648 7.63 51.96 b|Peace of Westphalia|Münster and Osnabrück|Treaties ended the Thirty Years’ War and revised religious and political rights within the Holy Roman Empire.|thirty:b
+newton 1687 -0.09 51.51 i|Principia|Isaac Newton · England|A mathematical theory connected terrestrial motion with planetary orbits, building on earlier mechanics and astronomy.|science:g euclid:g
+makasar 1730 135.7 -12.2 r|Trepang voyages|Makasar and Arnhem Land|Seasonal fishing connected Aboriginal communities to Indonesian crews. Exchange left traces in language, art and technology.|voc:h
+seven 1756 13.4 52.5 w|Seven Years’ War|Europe, Asia and North America|Imperial rivalry joined wars on several continents. Wartime debt reshaped British and French finances.|west:h eastIndia:h
+Q203233 1757 88.25 23.8 w|Battle of Plassey|Bengal and the East India Company|A conspiracy among the nawab’s opponents helped Clive win. The company gained decisive influence at court.|eastIndia:r seven:r mughal:h
+Q2355467 1764 83.98 25.56 w|Battle of Buxar|Company and an Indian coalition|Victory preceded a grant of revenue rights in Bengal, Bihar and Orissa. Tax income financed further expansion.|Q203233:r
+steam 1769 -4.25 55.86 i|Watt’s separate condenser|Glasgow · Scotland|An engine could condense steam without repeatedly cooling its main cylinder. Fuel savings widened possible uses.|
+america 1776 -75.15 39.95 t|Declaration of Independence|Thirteen Colonies · Philadelphia|Resistance to British taxation and government became a claim to independence. War continued until a negotiated settlement.|seven:d
+fleet 1788 151.21 -33.86 t|First Fleet|Gadigal country · Sydney Cove|Britain established a penal colony. Expansion displaced Aboriginal communities and provoked resistance.|america:h makasar:h
+french 1789 2.35 48.86 t|French Revolution|Paris · France|Fiscal crisis and challenges to royal power produced a National Assembly. Revolutionary wars transformed Europe.|seven:d america:e
+haiti 1791 -72.2 19.65 t|Haitian Revolution|Saint-Domingue · Caribbean|Enslaved people rose against plantation rule. A long war overturned slavery and won independence in 1804.|trade:d french:g
+napoleon 1799 2.34 48.86 p|Napoleon Bonaparte|France · Consulate|A coup made the general First Consul. He studied Caesar’s campaigns and drew on Roman symbols of authority.|french:d caesar:e
+Q134114 1805 16.76 49.13 w|Battle of Austerlitz|France, Austria and Russia|A French victory broke the Third Coalition. The Holy Roman Empire dissolved the next year.|napoleon:r
+abolition 1807 -0.12 51.5 b|British slave trade ban|Westminster · Britain|Abolitionists and enslaved people’s resistance challenged the trade. The ban left slavery itself in place.|trade:d haiti:h
+bolivar 1810 -66.9 10.5 p|Simón Bolívar|Caracas · Spanish America|Crisis in the Spanish monarchy opened space for independence movements. Bolívar led campaigns across northern South America.|napoleon:d haiti:b
+Q48314 1815 4.41 50.68 w|Battle of Waterloo|France and allied armies|Defeat ended Napoleon’s return to power. Allied occupation and a second Treaty of Paris followed.|Q134114:h napoleon:r
+rail 1825 -1.55 54.53 i|Steam railways|Stockton and Darlington|A public railway used steam locomotives for freight. Rail networks shortened travel and reshaped industrial towns.|steam:g
+opium 1839 113.26 23.13 w|First Opium War|Qing China and Britain|A crackdown on the opium trade prompted British military intervention. The Treaty of Nanjing opened treaty ports.|qing:r eastIndia:b
+waitangi 1840 174.08 -35.27 b|Treaty of Waitangi|Māori rangatira and Britain|The Māori and English texts conveyed different understandings of authority. Land and sovereignty remained contested.|aot:b fleet:h
+meiji 1868 139.75 35.68 t|Meiji Restoration|Japan · Imperial court|Pressure from foreign powers and domestic opposition ended shogunal rule. New institutions accelerated industrialization.|Q234188:h opium:h
+rebellion 1857 77.7 28.99 w|Indian uprising|Meerut and northern India|A sepoy revolt widened into regional rebellion. Britain replaced Company government with direct Crown rule.|Q2355467:d
+civil 1861 -79.87 32.75 w|American Civil War|United States and Confederacy|Secession over slavery brought war. Union victory and the Thirteenth Amendment ended legal chattel slavery in the US.|trade:d america:h
+suez 1869 32.55 30.59 r|Suez Canal opens|Egypt · Isthmus of Suez|A sea passage between the Mediterranean and Red Sea shortened routes between Europe and Asia. Control became strategic.|daGama:h steam:g
+berlin 1884 13.38 52.52 b|Berlin Conference|European powers · Berlin|Powers set rules for claims and commerce in Africa without African representation. Conquests continued on the ground.|suez:h
+Q302519 1896 38.9 14.16 w|Battle of Adwa|Ethiopia and Italy|Menelik II’s forces defeated an Italian army. Italy recognized Ethiopian independence in a subsequent treaty.|berlin:h
+russo 1904 121.25 38.8 w|Russo-Japanese War|Russia and Japan|Rival claims in Korea and Manchuria led to war. Japan’s victory changed the balance of power in East Asia.|meiji:d
+flight 1903 -75.67 36.02 i|Powered flight|Wright brothers · Kitty Hawk|Controlled powered flights demonstrated a new means of transport, soon adapted for reconnaissance and combat.|
+ww1 1914 18.42 43.86 w|First World War|Sarajevo · Rival alliances|An assassination set off a diplomatic crisis. Alliance commitments and mobilizations widened the war across continents.|berlin:h Q48314:h
+ottomanWar 1914 29.03 41.07 w|Ottoman entry into war|Ottoman Empire and Entente|Black Sea attacks brought the empire into the conflict alongside the Central Powers. Multiple fronts opened.|ww1:r Q160077:h
+sykes 1916 36.29 33.51 b|Sykes–Picot Agreement|Britain and France · Levant|A secret wartime plan assigned spheres of influence in Ottoman lands. The final mandates differed from the plan.|ottomanWar:b
+Q132568 1916 2.69 50.02 w|Battle of the Somme|Western Front|An Allied offensive brought massive losses for limited gains and the first use of tanks in combat.|ww1:r
+russia 1917 30.32 59.93 t|Russian revolutions|Petrograd · Russia|War and shortages weakened the monarchy. Bolsheviks seized power later that year and withdrew from the war.|ww1:d russo:h
+balfour 1917 35.22 31.78 b|Balfour Declaration|Britain and Palestine|Britain backed a Jewish national home in Palestine while pledging to protect existing communities’ civil and religious rights.|ottomanWar:b
+mudros 1918 25.27 39.87 b|Armistice of Mudros|Ottoman Empire and Allies|The armistice ended Ottoman fighting. Occupation and partition proposals followed. The sultanate was abolished in 1922.|ottomanWar:b
+versailles 1919 2.12 48.8 b|Treaty of Versailles|Germany and Allied powers|The settlement imposed reparations and territorial losses. Later nationalists exploited grievances over its terms.|ww1:b
+mandates 1920 7.77 43.82 b|San Remo mandates|Britain and France|Britain received responsibility for Iraq and Palestine, France for Syria and Lebanon. Local opposition challenged foreign rule.|sykes:h mudros:d balfour:b
+turkey 1923 32.86 39.93 t|Republic of Turkey|Ankara · Turkish national movement|War of independence and the Treaty of Lausanne secured a new territorial settlement after Ottoman defeat.|mudros:d
+depress 1929 -74.01 40.71 t|Great Depression|United States and world markets|Financial collapse and falling demand spread through trade and credit networks. Mass unemployment destabilized governments.|versailles:h
+ww2 1939 19.46 51.91 w|Second World War|Germany invades Poland|Nazi expansion triggered British and French declarations of war. Fighting in Asia was already underway.|versailles:h depress:h
+shoah 1941 19.2 50.04 t|The Holocaust|Nazi Germany and collaborators|Nazi persecution escalated into the systematic murder of six million Jews. Other targeted groups also suffered mass killing.|ww2:h
+Q52418 1941 -157.94 21.36 w|Attack on Pearl Harbor|Japan and United States|Japan attacked the US Pacific Fleet. The United States entered the war and fought across the Pacific.|meiji:h ww2:r
+Q38789 1942 44.52 48.71 w|Battle of Stalingrad|Soviet Union and Axis forces|Soviet armies encircled the German Sixth Army. Its surrender marked a major reversal on the Eastern Front.|ww2:r russia:h
+hiro 1945 132.45 34.39 w|Atomic bombing of Hiroshima|United States and Japan|The bomb devastated the city. Nagasaki and Soviet entry into the war against Japan followed before surrender.|Q52418:r ww2:r
+un 1945 -122.4 37.78 b|United Nations Charter|San Francisco · Founding states|States created a forum for collective security with veto power for five permanent Security Council members.|ww2:b
+cold 1947 13.38 52.52 t|Cold War blocs|United States and Soviet Union|Postwar rivalry hardened into opposing alliances. Aid, espionage and arms flows reshaped local struggles.|ww2:d russia:h hiro:h
+partition 1947 74.34 31.55 t|Partition of British India|India and Pakistan|Independence brought partition, mass migration and communal killings. Disputed accession in Kashmir led to war.|rebellion:h ww2:h
+pal 1947 35.21 31.78 b|UN partition proposal|Palestine · General Assembly|The UN recommended separate Arab and Jewish states. Leaders disagreed over partition and fighting intensified.|mandates:h un:b shoah:h
+arab 1948 34.78 32.08 w|1948 Arab–Israeli war|Israel, Palestinians and Arab states|Israel declared independence. Neighboring armies intervened. Hundreds of thousands of Palestinians fled or were expelled in the Nakba.|pal:r
+prc 1949 116.4 39.9 t|People’s Republic of China|Beijing · Chinese Civil War|Communist victory on the mainland drove the Nationalist government to Taiwan. Rival claims endured.|qing:h ww2:h
+korea 1950 126.98 37.57 w|Korean War|Koreas, UN forces and China|North Korea invaded the South. US-led and Chinese interventions preceded a 1953 armistice without a peace treaty.|cold:r prc:r
+Q604897 1954 103.01 21.39 w|Dien Bien Phu|Việt Minh and France|The French defeat helped force a negotiated withdrawal. The Geneva settlement temporarily divided Vietnam.|ww2:h cold:h
+bandung 1955 107.6 -6.91 b|Bandung Conference|Asian and African states|Newly independent governments discussed anti-colonial solidarity and cooperation beyond the two superpower blocs.|partition:h cold:h
+suezC 1956 32.31 31.26 w|Suez Crisis|Egypt, Israel, Britain and France|Nasser nationalized the canal. Invading forces withdrew under international pressure, strengthening his regional standing.|suez:d arab:h cold:h
+sputnik 1957 63.34 45.96 i|Sputnik 1|Soviet Union · Baikonur|The first artificial satellite prompted new investment in science, education and space technology.|cold:d
+cuba 1959 -82.37 23.12 t|Cuban Revolution|Havana · Cuba|Rebels ousted Batista. Relations with Washington deteriorated as the new government drew closer to Moscow.|cold:h
+missile 1962 -82.37 23.12 t|Cuban Missile Crisis|Cuba, United States and USSR|A US naval quarantine and negotiations led to Soviet missile withdrawal, a US non-invasion pledge and a secret Turkey deal.|cuba:d cold:d hiro:h
+hotline 1963 37.62 55.75 b|Washington–Moscow hotline|US and Soviet leadership|After delays in crisis communication, the governments created a direct written link to reduce misunderstandings.|missile:b
+vietnam 1965 108.2 16.06 w|Vietnam War escalates|North and South Vietnam, United States|US ground forces arrived in large numbers. The war spread through regional supply routes and drew outside support.|Q604897:r cold:r
+six 1967 35.23 31.78 w|Six-Day War|Israel, Egypt, Jordan and Syria|Israel took the West Bank including East Jerusalem, Gaza, Sinai and the Golan Heights. Occupation transformed later negotiations.|arab:r suezC:h cold:h
+moon 1969 -80.65 28.57 i|Apollo 11|Kennedy Space Center · United States|A crewed lunar landing fulfilled a national goal set during competition with the Soviet space program.|sputnik:e
+arp 1969 -118.44 34.07 i|ARPANET|Los Angeles · United States|Researchers linked distant computers through packet switching. Experiments informed later internet protocols.|cold:h
+oct 1973 32.5 30.5 w|October War|Egypt, Syria and Israel|Egyptian and Syrian forces attacked across 1967 lines. Superpower involvement and oil restrictions widened the consequences.|six:r cold:r
+camp 1978 -77.46 39.65 b|Camp David Accords|Egypt, Israel and United States|The accords led to a bilateral treaty in 1979 and Israeli withdrawal from Sinai. Palestinian issues remained unresolved.|oct:b
+iran 1979 51.39 35.69 t|Iranian Revolution|Tehran · Iran|A broad uprising overthrew the shah. An Islamic Republic replaced a major US regional ally.|cold:h safavid:h
+afghan 1979 69.2 34.55 w|Soviet intervention in Afghanistan|Kabul · Afghanistan|Soviet forces backed a struggling government. Pakistan, the US and others aided resistance groups.|cold:r
+iraqIran 1980 48.17 30.44 w|Iran–Iraq War|Iran and Iraq|Iraq invaded amid border disputes and revolutionary upheaval. Eight years of war left immense losses and Iraqi debt.|iran:r mandates:h
+web 1989 6.05 46.23 i|World Wide Web|CERN · Switzerland|Tim Berners-Lee proposed linking documents over networks. Open standards helped the web spread.|arp:g
+gulf 1990 47.98 29.38 w|Invasion of Kuwait|Iraq and Kuwait|Iraq invaded amid debt and oil disputes. A US-led coalition expelled Iraqi forces in 1991. Sanctions continued.|iraqIran:d
+ussr 1991 37.62 55.75 t|Soviet Union dissolves|Moscow · Soviet republics|Economic strain, political reform and independence movements ended the union. Fifteen states emerged.|cold:h afghan:h
+oslo 1993 10.75 59.91 b|Oslo process|Israel and PLO|Mutual recognition and interim Palestinian self-government followed secret talks. Permanent-status issues were deferred.|six:h camp:h
+rwanda 1994 30.06 -1.95 t|Genocide against the Tutsi|Rwanda|Extremists organized mass killing of Tutsi and murdered moderate Hutu. War and displacement spilled into neighboring Congo.|berlin:h
+congo 1996 29.23 -1.66 w|First Congo War|Zaire and neighboring states|Regional armies and rebels toppled Mobutu. Unresolved disputes and shifting alliances fueled another war in 1998.|rwanda:d
+sept 2001 -74.01 40.71 t|September 11 attacks|Al-Qaeda · United States|Attacks on US civilians and government targets precipitated a US-led war in Afghanistan against the Taliban and al-Qaeda.|afghan:h
+invasion 2003 44.37 33.31 w|Invasion of Iraq|US-led coalition and Iraq|The invasion overthrew Saddam Hussein. Dissolving the army and excluding Baathists helped fuel an insurgency.|gulf:h sept:h
+spring 2010 9.49 35.04 t|Arab uprisings|Sidi Bouzid · Tunisia|Protests against repression and economic hardship spread across borders. Political outcomes varied sharply by country.|
+syria 2011 36.1 32.62 w|Syrian uprising and war|Daraa · Syria|Protest met violent repression and escalated into civil war. Regional and global powers backed competing forces.|spring:e mandates:h cold:h
+isis 2014 43.13 36.34 w|Fall of Mosul|Iraq and ISIS|ISIS seized Mosul, exploiting insurgency and cross-border war. A multinational coalition launched air operations.|invasion:d syria:d
+yemen 2015 44.2 15.35 w|Intervention in Yemen|Houthis and Saudi-led coalition|After the Houthi takeover of Sanaa, a coalition intervened. War and economic collapse deepened humanitarian suffering.|spring:h iran:h
+ukraine 2022 30.52 50.45 w|Full-scale invasion of Ukraine|Russia and Ukraine|Russia expanded its war begun in 2014. Displacement, sanctions and disruption of grain exports spread beyond Europe.|ussr:h
+gaza 2023 34.45 31.5 w|October 7 and war in Gaza|Israel and Palestinian armed groups|Hamas-led attackers killed civilians and took hostages. Israel’s offensive devastated Gaza and displaced much of its population.|arab:h six:h oslo:h
+redsea 2023 43.35 12.58 r|Red Sea shipping disrupted|Bab al-Mandab · Yemen|Houthi attacks on shipping amid the Gaza war led carriers to reroute around Africa, bypassing Suez.|yemen:d gaza:d suez:b
+damascus 2024 36.3 33.51 t|Assad government falls|Damascus · Syria|An opposition offensive toppled Bashar al-Assad’s government. Rival armed groups and outside powers shaped the transition.|syria:d
+june 2025 51.39 35.69 w|Israel–Iran war|Israel and Iran|Israeli strikes on Iran and Iranian retaliation widened direct hostilities. The United States struck Iranian nuclear sites.|iran:h gaza:h
+hormuz 2026 56.4 26.5 r|Strait of Hormuz crisis|Persian Gulf · Commercial shipping|Regional conflict stranded crews and disrupted navigation. Exporters turned to alternative routes as shipping risks persisted.|june:h redsea:h
