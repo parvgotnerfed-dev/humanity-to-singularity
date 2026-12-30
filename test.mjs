@@ -108,3 +108,45 @@ assert.equal(db.nodes.get(india.id).y,1764)
 assert.notEqual(simulate(india,true,10,50).story,simulate(india,true,10,100).story)
 assert.deepEqual(simulate(india,true,0).land,[1,1,1,1,1])
 console.log({nodes:db.nodes.size,core:db.core.length,edges:edges.length,steps:db.years.length,scenarios:scenarios.length,challenges:paths.length,maps:Object.keys(arrays[4]).length})
+
+// No entry may require an unavailable record, an ambiguous year or an
+// overlapping choice on the narrow investigation board.
+import {canInvestigate,investigate,respond,frame,separate} from './investigations.mjs'
+const playable=total.filter(canInvestigate)
+assert.equal(playable.length,total.filter(n=>n.core||['w','a'].includes(n.k)).length)
+for(const n of playable){
+ const game=investigate(db,n)
+ assert.equal(game.story.length,3,n.id)
+ assert.equal(new Set(game.story.map(a=>a.node.y)).size,3,n.id)
+ assert.equal(new Set(game.order).size,3)
+ assert(!game.order.every((a,i)=>!i||game.order[i-1].node.y<a.node.y))
+ for(const q of game.story){
+  assert.equal(q.choices.length,3)
+  assert.equal(new Set(q.choices.map(a=>a.name)).size,3)
+  assert.equal(q.choices[q.answer],q.node)
+  if(!['compare','site','a'].includes(q.kind)){
+   const [a,b]=[n,q.node].sort((a,b)=>a.y-b.y)
+   assert(db.outgoing.get(a.id)?.some(e=>e.to===b.id&&e.kind===q.kind))
+  }
+  respond(game,(q.answer+1)%3)
+  assert(!q.solved&&q.misses.size===1)
+  respond(game,q.answer)
+  assert(q.solved)
+  game.step++
+ }
+ for(const points of [...game.story.map(q=>q.choices),game.order.map(a=>a.node)]){
+  for(const [w,h] of [[284,280],[320,240],[412,373],[890,740]]){
+   const cam=frame(points,w,h)
+   const pins=separate(points.map(a=>[(a.x-cam.x)*cam.z+w/2,(cam.y-a.z)*cam.z*1.12+h/2]),w,h)
+   pins.forEach(({x,y},i)=>{
+    assert(x>=24&&x<=w-24&&y>=24&&y<=h-24,n.id)
+    assert(pins.slice(0,i).every(p=>Math.hypot(x-p.x,y-p.y)>=48),n.id)
+   })
+  }
+ }
+ const order=[0,1,2].sort((a,b)=>game.order[a].node.y-game.order[b].node.y)
+ respond(game,order[2]);assert.equal(game.sorted.length,0)
+ for(const i of order){respond(game,i);respond(game,i)}
+ assert.deepEqual(game.sorted,order.map(i=>game.order[i]))
+}
+console.log({investigations:playable.length,conflicts:playable.filter(n=>n.k==='w').length})

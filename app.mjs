@@ -1,6 +1,7 @@
+import {canInvestigate,investigate,respond,frame,separate,coordinate} from './investigations.mjs?v=3'
 import {neighborhood,slots,board} from './connections.mjs'
 import icons from './icons.mjs'
-import {loadImages,rose,drawMap} from './cartography.mjs?v=2'
+import {loadImages,rose,drawMap} from './cartography.mjs?v=3'
 import {parseChronicle,build,era,types,fmt,serial,byTime,threads,colors,scenarios,simulate,traverse,distance} from './engine.mjs?v=2'
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -13,7 +14,7 @@ const stage=$('stage'),canvas=$('terrain'),ctx=canvas.getContext('2d'),fog=docum
 const storeKey='humanity.atlas.v1'
 let save={}
 try{save=JSON.parse(localStorage.getItem(storeKey))||{}}catch{}
-const options={grid:true,borders:true,names:true,routes:true,motion:!matchMedia('(prefers-reduced-motion)').matches,volume:24,archive:true,portrait:false,toured:false,...save.options,music:save.options?.toured?save.options.music:true}
+const options={grid:true,borders:true,names:true,routes:true,motion:!matchMedia('(prefers-reduced-motion)').matches,volume:24,archive:true,portrait:false,toured:false,focusMode:false,...save.options,music:save.options?.toured?save.options.music:true}
 const music=$('music')
 let db,lands={},snapshots=[],archiveReady=false,loading=true,items=[],known=new Set(save.known||[]),done=new Set(save.done||[])
 let frontier=save.frontier||0,step=save.step||0,free=!!save.free,exact=save.exact,view='map',focus=null,card=false,mode='both',depth=2,filter='all',graph,query='',category='all',centerList=null,trace=null
@@ -30,8 +31,10 @@ const seen=n=>known.has(n.id)
 const cleared=i=>db.batch(i).some(seen)
 const available=n=>!!n&&(free||n.y<=db.years[frontier])
 function persist(){
- try{localStorage.setItem(storeKey,JSON.stringify({known:[...known],saved:[...saved],recent,done:[...done],frontier,step:free?Math.min(frontier,save.chronStep??frontier):step,chronStep:free?save.chronStep:step,viewStep:step,free,exact,options}))}catch{}
+ try{localStorage.setItem(storeKey,JSON.stringify({known:[...known],saved:[...saved],recent,done:[...done],solved:[...solved],frontier,step:free?Math.min(frontier,save.chronStep??frontier):step,chronStep:free?save.chronStep:step,viewStep:step,free,exact,options}))}catch{}
 }
+let edge='',game=null,expanded=null
+let solved=new Set(save.solved||[])
 let notice
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('toast').hidden=true,3200)}
 function goFree(y=year()){
@@ -41,19 +44,47 @@ function goFree(y=year()){
 function returnChronicle(){free=false;exact=null;step=Math.min(frontier,save.chronStep??frontier);focus=null;home()}
 let pad=96,painted
 const surface=$('surface')
+const focused=()=>view==='map'&&options.focusMode
+function layout(){
+ const still=!options.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
+ const name=view+(still?' still':'')+(card?' details':'')+(focused()?' focused'+(edge?' show-'+edge:''):'')
+ if(document.body.className!==name)document.body.className=name
+ $('casePanel').hidden=view!=='investigation'
+}
 function setView(next){
  if(view===next)return
- view=next
- document.body.classList.toggle('web',view==='web')
+ view=next;edge='';layout()
  if(view!=='web')measureMap()
 }
+function setEdge(which){
+ edge=which;layout()
+ for(const el of $('edges').querySelectorAll('[data-id]'))el.setAttribute('aria-expanded',String(el.dataset.id===which))
+}
+function toggleFocus(){
+ if(view!=='map')return
+ options.focusMode=!options.focusMode
+ setEdge('');measureMap()
+ if(card)center(get(focus))
+ else if(step===0&&Math.abs(cam.x-(w<700?59.2:55.9))<.001)fit()
+ else bound()
+ chrome();render();persist()
+}
+function edgeControls(){
+ if(!focused())return ''
+ const tab=(side,icon,label)=>btn('edge',icon,side==='top'?'Map menu · '+label:label,'edgeTab '+side,label+ico('ChevronDown'),
+  'data-id="'+side+'" aria-controls="'+(side==='top'?'nav':'time')+'" aria-expanded="'+(edge===side)+'"')
+ return '<div class="topEdge">'+tab('top','Menu',fmt(year()))+
+  btn('conflicts','Swords','Find conflicts','square')+'</div>'+
+  btn('focus','Minimize2','Exit focus mode','square leaveFocus')+tab('bottom','Hourglass','Timeline')
+}
 function measureMap(){
- w=stage.clientWidth;h=stage.clientHeight;dpr=Math.min(devicePixelRatio||1,2)
+ w=stage.clientWidth;h=stage.clientHeight;dpr=Math.min(devicePixelRatio||1,navigator.deviceMemory<=2?1.25:matchMedia('(pointer:coarse)').matches?1.65:2)
  pad=Math.min(144,Math.ceil(w*.18))
  const cw=w+2*pad,ch=h+2*pad
  dpr=Math.min(dpr,Math.sqrt(5000000/(cw*ch)))
  canvas.style.cssText='inset:-'+pad+'px;width:'+cw+'px;height:'+ch+'px'
- canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr)
+ if(canvas.width!==Math.round(cw*dpr))canvas.width=Math.round(cw*dpr)
+ if(canvas.height!==Math.round(ch*dpr))canvas.height=Math.round(ch*dpr)
  ctx.setTransform(dpr,0,0,dpr,pad*dpr,pad*dpr)
 }
 function resize(){
@@ -62,6 +93,7 @@ function resize(){
  if(view==='web')w=stage.clientWidth
  else measureMap()
  if(!db)return
+ if(game){game.resized=true;fitCase();render();return}
  if(view==='sim')fitSim()
  if(view==='map'){if(card&&focus)center(get(focus));else if(!opened||rotated||step===0)fit()}
  opened=true;chrome();render()
@@ -85,7 +117,10 @@ function fitSim(){
  cam={x:(Math.max(...xx)+Math.min(...xx))/2-box/(2*z),y:(Math.max(...yy)+Math.min(...yy))/2-(!box?h*.25/z:0),z}
 }
 function center(n){
- cam.z=Math.max(cam.z,Math.min(36,w/25));cam.x=n.x+(card&&(w>=760||h<400)?Math.min(390,w*.40)*.54/cam.z:0);cam.y=n.z-(card&&w<760&&h>400?(h*.21)/cam.z:0)
+ const sheet=w<760&&!matchMedia('(max-height:550px) and (orientation:landscape)').matches
+ cam.z=Math.max(cam.z,Math.min(36,w/25))
+ cam.x=n.x+(card&&!sheet?Math.min(390,w*.40)*.54/cam.z:0)
+ cam.y=n.z-(card&&sheet?(h*.21)/cam.z:0)
 }
 function home(){setView('map');card=false;focus=null;trace=null;fit();chrome();render()}
 function move(t){
@@ -113,6 +148,7 @@ function inspect(id,preview=false){
  if(view==='map'&&!(n.snaps?.includes(snapshot()))&&(n.y>year()||db.bucket(n.y)!==step||free&&n.y!==year())){
   step=db.bucket(n.y);exact=free?n.y:null
  }
+ if(focus!==id||!card)expanded=null
  focus=n.id;card=true;remember(id)
  if(view==='web'){if(!preview)resetGraph()}
  else center(n)
@@ -136,16 +172,29 @@ function draw(){
  if(queued)return
  queued=true;requestAnimationFrame(()=>{queued=false;render()})
 }
+// The navigation, compass and time rail can survive story changes. Keep
+// their DOM (including keyboard focus) until the inputs actually change.
+let navView='',timelineKey=''
+const compass=rose()
 function chrome(){
- document.body.className=view+(options.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'':' still')+(card?' details':'')
- $('nav').innerHTML=[['map','Map','World Map'],['web','Network','Connections'],['sim','GitFork','Sandbox']].map(([k,i,t])=>btn(k,i,t,k===view?'active':'',t,k===view?'aria-current="page"':'')).join('')
- $('tools').innerHTML=btn('search','Search','Search history')+btn('journal','BookMarked','Reading list')+btn('help','CircleHelp','How to play')+'<span class="vr"></span>'+btn('music',music.paused?'VolumeX':'Volume2','Toggle music')+btn('settings','Settings','Settings')
- syncSound()
- $('rose').innerHTML=view==='map'&&!card?rose():''
+ layout()
+ if(game)return
+ if(navView!==view+focused()){
+  navView=view+focused()
+  timelineKey=''
+  $('nav').innerHTML=[['map','Map','World Map'],['web','Network','Connections'],['sim','GitFork','Sandbox']].map(([k,i,t])=>btn(k,i,t,k===view?'active':'',t,k===view?'aria-current="page"':'')).join('')
+  const focusToggle=view==='map'?btn('focus',focused()?'Minimize2':'Maximize2',focused()?'Exit focus mode':'Focus mode','focusToggle',
+  '<span>'+(focused()?'Exit focus':'Focus')+'</span>','aria-pressed="'+!!focused()+'"'):''
+  $('tools').innerHTML=focusToggle+btn('search','Search','Search history')+btn('journal','BookMarked','Reading list')+btn('help','CircleHelp','How to play')+'<span class="vr"></span>'+btn('music',music.paused?'VolumeX':'Volume2','Toggle music')+btn('settings','Settings','Settings')
+  syncSound()
+ }
+ const hasCompass=view==='map'&&!card&&!focused()
+ if(hasCompass!==!!$('rose').firstChild)$('rose').innerHTML=hasCompass?compass:''
+ if(focused()||$('edges').firstChild)$('edges').innerHTML=edgeControls()
  let y=year(),count=current().filter(seen).length
- $('epoch').innerHTML=view==='map'?'<div class="eyebrow">'+era(y)+'</div><h1>'+Math.abs(y)+' <small>'+(y<0?'BCE':'CE')+'</small></h1>'+btn('period','Compass','Explore this period','',free?'Explore this period':count+' / '+current().length+' sites discovered'):''
- $('guide').innerHTML=view==='map'&&!card&&!free?(step===0&&!count?ico('MousePointerClick')+'Select a glowing civilization to begin':!count?ico('Compass')+'Inspect a new site to advance':step===last()?ico('Check')+'Chronicle complete':ico('Unlock')+'Next period unlocked'):''
- if(view==='map'&&!card&&free)$('guide').innerHTML=btn('journal','BookMarked','Today’s pick and reading list','dailyPick','Today’s pick <span>'+esc(dailyPick().name)+'</span>')
+ $('epoch').innerHTML=view==='map'&&!focused()?'<div class="eyebrow">'+era(y)+'</div><h1>'+Math.abs(y)+' <small>'+(y<0?'BCE':'CE')+'</small></h1>'+btn('period','Compass','Explore this period','',free?'Explore this period':count+' / '+current().length+' sites discovered'):''
+ $('guide').innerHTML=view==='map'&&!focused()&&!card&&!free?(step===0&&!count?ico('MousePointerClick')+'Select a glowing civilization to begin':!count?ico('Compass')+'Inspect a new site to advance':step===last()?ico('Check')+'Chronicle complete':ico('Unlock')+'Next period unlocked'):''
+ if(view==='map'&&!focused()&&!card&&free)$('guide').innerHTML=btn('journal','BookMarked','Today’s pick and reading list','dailyPick','Today’s pick <span>'+esc(dailyPick().name)+'</span>')
  $('controls').innerHTML=view==='web'?'':'<div class="lefttools">'+(view==='map'?btn('layers','Layers','Map layers','pill','Layers '+ico('ChevronDown'))+btn('world','Globe2','Global view','boxwrap square pill'):'')+'</div><div class="maptools"><div class="box">'+btn('fit','Crosshair','Recenter view')+'</div><div class="box">'+btn('plus','Plus','Zoom in')+btn('minus','Minus','Zoom out')+'</div></div>'
  if(view!=='web')$('graphbar').replaceChildren()
  $('card').hidden=!card
@@ -153,6 +202,14 @@ function chrome(){
  if(view==='sim'){showSim();return}
  $('sim').innerHTML=''
  if(view==='web'){graphTools();return}
+ const key=[w,step,y,free].join(',')
+ if(key===timelineKey){
+  // The browser may have moved the thumb to a locked period.
+  $('scrub').value=step;$('scrub').setAttribute('aria-valuetext',fmt(y))
+  $('time').querySelector('.handle').style.left=100*step/last()+'%'
+  return
+ }
+ timelineKey=key
  let ys=db.years,p=100*step/last(),ticks=''
  let gaps=w<550?4:w<800?5:w<1100?6:w<1350?7:9
  let marks=Array.from({length:gaps+1},(_,i)=>Math.round(i*last()/gaps))
@@ -170,7 +227,7 @@ const art=i=>'<svg class="art" viewBox="0 0 48 48" fill="none" stroke="currentCo
 const measure=document.createElement('canvas').getContext('2d')
 function obstacles(){
  const origin=stage.getBoundingClientRect(),used=[]
- for(let el of stage.querySelectorAll('#rose,#epoch,#guide,#card,#controls>*,#sim')){
+ for(let el of stage.querySelectorAll('#rose,#epoch,#guide,#card,#controls>*,#sim,#edges>*')){
   const r=el.getBoundingClientRect()
   if(r.width&&r.height)used.push([r.x-origin.x+r.width/2,r.y-origin.y+r.height/2,r.width/2+5,r.height/2+5])
  }
@@ -190,18 +247,32 @@ function placeLabel(used,x,y,text,radius,font=12,limit=182){
  return ''
 }
 function mapPins(list){
- let opening=year()===-3300,html='',cells=new Map(),size=cam.z<8?60:cam.z<29?52:43
+ const opening=year()===-3300,cells=new Map(),grid=new Map()
+ const size=Math.max(46,(cam.z<8?60:cam.z<29?52:43)*.87)
+ let html=''
  let sorted=[...list].sort((a,b)=>(a.id===focus?-10:b.id===focus?10:0)||Number(b.core||0)-Number(a.core||0)||Number(seen(a))-Number(seen(b)))
  for(let n of sorted){
   let [x,y]=project(n.x,n.z)
   if(x< -pad||x>w+pad||y< -pad||y>h+pad)continue
-  let k=n.id
+  // Only the nine cells around a candidate can contain a matching pin.
+  // Retain the earliest eligible pin so selected and guided sites still win.
+  const i=Math.floor(x/size),j=Math.floor(y/size)
+  let nearest
   if(!(opening&&cam.z>5)){
-   for(let [key,spot] of cells){
-    if((x-spot.x)**2+(y-spot.y)**2<Math.max(46,size*.87)**2){k=key;break}
+   for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++){
+    const bucket=grid.get(u+':'+v)
+    if(bucket)for(const spot of bucket){
+     if((!nearest||spot.order<nearest.order)&&(x-spot.x)**2+(y-spot.y)**2<size*size)nearest=spot
+    }
    }
   }
-  if(!cells.has(k))cells.set(k,{x,y,n,list:[]})
+  const k=nearest?.n.id??n.id
+  if(!cells.has(k)){
+   const spot={x,y,n,list:[],order:cells.size},key=i+':'+j
+   cells.set(k,spot)
+   if(!grid.has(key))grid.set(key,[])
+   grid.get(key).push(spot)
+  }
   cells.get(k).list.push(n)
  }
  groups=[]
@@ -229,10 +300,12 @@ function mapPins(list){
 let groups=[]
 function render(){
  if(!db)return
+ if(wheelTimer){clearTimeout(wheelTimer);wheelTimer=0}
  surface.style.transform='';painted={...cam};features=[]
  if(view==='web'){renderGraph();return}
+ if(game){renderCaseMap();return}
  let routes=[],now=current(),sim=view==='sim'?{scene:scenarios[scene],results:simulate(scenarios[scene],alternate,turns,aid)}:null
- let env={ctx,w,h,pad,cam,opts:options,db,known:[...known].map(get),year:year(),lands:lands[snapshot()],projection:project,current:now,focus,sim,clear:free,fog,features,routes}
+ let env={ctx,w,h,pad,cam,opts:options,db,known:free||sim?[]:[...known].map(get).filter(n=>n&&n.y<=year()),year:year(),lands:lands[snapshot()],projection:project,current:now,focus,sim,clear:free,fog,features,routes}
  if(sim){
   const points=sim.scene.coords.map(p=>project(...p)),used=obstacles()
   for(const [x,y] of points)used.push([x,y,8,8])
@@ -245,10 +318,10 @@ function render(){
  let arcs=''
  let pts=now.slice()
  if(archiveReady&&options.archive&&cam.z>=17&&year()!==-3300){
-  let t=db.years[step-1]??-3301
+  const t=db.years[step-1]??-3301,until=year()
   let minX=cam.x-(w/2+pad)/cam.z,maxX=cam.x+(w/2+pad)/cam.z,minY=cam.y-(h/2+pad)/cam.z,maxY=cam.y+(h/2+pad)/cam.z
   for(let x=Math.floor(minX/5);x<=Math.floor(maxX/5);x++)for(let y=Math.floor(minY/5);y<=Math.floor(maxY/5);y++)
-   for(let n of db.cells.get(x+':'+y)||[])if(!n.core&&n.y>t&&n.y<=year()&&n.k!=='f'&&n.k!=='a'&&n.k!=='c'&&(free||env.known.some(p=>p&&p.y<=year()&&(p.x-n.x)**2+(p.z-n.z)**2<144)))pts.push(n)
+   for(let n of db.cells.get(x+':'+y)||[])if(!n.core&&n.y>t&&n.y<=until&&n.k!=='f'&&n.k!=='a'&&n.k!=='c'&&(free||env.known.some(p=>(p.x-n.x)**2+(p.z-n.z)**2<144)))pts.push(n)
  }
  if(focus&&!pts.includes(get(focus)))pts.unshift(get(focus))
  if(focus&&view==='map'){
@@ -352,16 +425,172 @@ function linksFor(n){
 function showCard(){
  const n=get(focus)
  if(!n)return
+ const eligible=view==='map'&&canInvestigate(n)
+ const brief=eligible&&['w','a'].includes(n.k)&&expanded!==n.id
+ const investigateButton=eligible?btn('investigate',solved.has(n.id)?'Repeat':'Compass','Investigate','main',solved.has(n.id)?'Replay':'Investigate'):''
+ const launch=eligible?'<div class="actions investigateActions">'+investigateButton+
+  (brief?btn('expand','BookOpen','Read story','secondary','Read'):'')+'</div>':''
  const locked=!available(n),sc=scenarios.findIndex(a=>a.id===focus)
- let links=linksFor(n),coreSrc=refs[n.id]||(/^Q\d+$/.test(n.id)?'https://www.wikidata.org/wiki/'+n.id:'https://openstax.org/details/books/world-history-volume-'+(n.y<1450?1:2))
+ let links=brief?{}:linksFor(n),coreSrc=refs[n.id]||(/^Q\d+$/.test(n.id)?'https://www.wikidata.org/wiki/'+n.id:'https://openstax.org/details/books/world-history-volume-'+(n.y<1450?1:2))
  let citation=n.core?external(coreSrc,refs[n.id]?'Further reading':n.id.startsWith('Q')?'Wikidata':'World History · Further reading'):external(n.url||sources[n.src][1],n.url?'Record · '+sources[n.src][0]:sources[n.src][0])
  let date=n.y<-500&&!n.id.startsWith('Q')?'c. ':''
- let related=db.local(n,4).filter(a=>(a.y<=year()||free)&&a.core).sort((a,b)=>distance(n,a)-distance(n,b)).slice(0,3)
- const was=$('card').dataset.n===n.id?$('card').scrollTop:0
+ let related=brief?[]:db.local(n,4).filter(a=>(a.y<=year()||free)&&a.core).sort((a,b)=>distance(n,a)-distance(n,b)).slice(0,3)
+ const was=!brief&&$('card').dataset.n===n.id?$('card').scrollTop:0
+ $('card').classList.toggle('brief',brief)
  $('card').dataset.n=n.id
- $('card').innerHTML='<div class="spread">'+tag((locked?'Preview · ':'')+types[n.k])+'<div class="row">'+saveButton()+btn('close','X','Close details')+'</div></div><h2>'+esc(n.name)+'</h2><div class="date">'+date+fmt(n.y)+(n.end&&n.end!==n.y?' – '+fmt(n.end):'')+'</div><div class="place">'+ico('MapPin')+esc(n.place)+'</div><p>'+esc(n.desc)+'</p>'+(n.prec?'<small>Location '+(['own','exact'].includes(n.prec)?'from the event record':'approximated from a place record')+'</small>':'')+(n.snaps?'<small>Mapped in '+[...new Set(n.snaps)].map(fmt).join(', ')+'</small>':'')+'<div class="actions">'+(view==='web'?btn('backmap','Map','Show on map','main',locked?'Explore this year':'Show on map'):btn('web','Network','Connections','main','Connections'))+btn('near','LocateFixed','Nearby history','secondary','Nearby')+'</div>'+(sc>=0?btn('what','GitFork','Change the outcome','secondary full','Change the outcome','data-id="'+sc+'"'):'')+Object.entries(links).map(([k,a])=>section(k,a,['Incoming connections','Background'].includes(k))).join('')+(related.length?'<div class="section">'+tag('Nearby through time')+related.map(a=>row(a)).join('')+'</div>':'')+'<div class="credit">'+citation+(n.wa?' '+external('https://thewaratlas.co/battles/'+n.wa,'War Atlas'):'')+'</div>'
+ $('card').innerHTML='<div class="spread">'+tag((locked?'Preview · ':'')+types[n.k])+'<div class="row">'+saveButton()+btn('close','X','Close details')+'</div></div><h2>'+esc(n.name)+'</h2><div class="date">'+date+fmt(n.y)+(n.end&&n.end!==n.y?' – '+fmt(n.end):'')+'</div><div class="place">'+ico('MapPin')+esc(n.place)+'</div>'+launch+(brief?'':'<p>'+esc(n.desc)+'</p>'+(n.prec?'<small>Location '+(['own','exact'].includes(n.prec)?'from the event record':'approximated from a place record')+'</small>':'')+(n.snaps?'<small>Mapped in '+[...new Set(n.snaps)].map(fmt).join(', ')+'</small>':'')+'<div class="actions">'+(view==='web'?btn('backmap','Map','Show on map','main',locked?'Explore this year':'Show on map'):btn('web','Network','Connections','main','Connections'))+btn('near','LocateFixed','Nearby history','secondary','Nearby')+'</div>'+(sc>=0?btn('what','GitFork','Change the outcome','secondary full','Change the outcome','data-id="'+sc+'"'):'')+Object.entries(links).map(([k,a])=>section(k,a,['Incoming connections','Background'].includes(k))).join('')+(related.length?'<div class="section">'+tag('Nearby through time')+related.map(a=>row(a)).join('')+'</div>':'')+'<div class="credit">'+citation+(n.wa?' '+external('https://thewaratlas.co/battles/'+n.wa,'War Atlas'):'')+'</div>')
  $('card').scrollTop=was
 }
+// Investigations borrow the map without changing the user's date, Chronicle
+// gate or camera. Only explicitly opening another record leaves that date.
+const letters='ABC'
+const caseRound=()=>game.story[game.step]
+const casePoints=()=>caseRound()?.choices??game.order.map(q=>q.node)
+function fitCase(){cam=frame(casePoints(),w,h)}
+function startCase(){
+ const n=get(focus)
+ if(view!=='map'||!canInvestigate(n))return
+ game=investigate(db,n)
+ game.camera={...cam}
+ card=false;$('card').hidden=true;$('toast').hidden=true
+ setView('investigation');fitCase();casePanel();render()
+}
+function leaveCase(id){
+ const previous=game.camera,resized=game.resized
+ game=null;cam=previous;card=true;expanded=focus
+ $('casePanel').replaceChildren()
+ setView('map')
+ if(id&&id!==focus){gotoMap(get(id));return}
+ if(resized)center(get(focus))
+ chrome();render()
+ $('card').querySelector('[data-do="investigate"]')?.focus({preventScroll:true})
+}
+function casePanel(){
+ const {root,step,order,sorted,correction}=game
+ const q=caseRound(),complete=sorted.length===order.length,locate=q?.kind==='site'
+ const panel=$('casePanel')
+ const matched=q?.solved
+ let title,body='',buttons='',note=''
+ const letter=(i,text,style='',extra='')=>btn('choose',null,letters[i]+' · '+text,'answer '+style,
+  '<b>'+letters[i]+'</b><span>'+esc(text)+'</span>','data-id="'+i+'" '+extra)
+ const pivot=complete?scenarios.findIndex(a=>a.id===root.id):-1
+ if(complete){
+  title='Timeline rebuilt'
+  body='<div class="evidenceList">'+sorted.map(a=>row(a.node,'','caseRecord',esc(a.label))).join('')+'</div>'
+  note='Follow an entry to explore it. Locked dates open in Free Explore.'
+  buttons=(pivot<0?'':btn('caseScenario','GitFork','Try another outcome in Sandbox','secondary','What if?','data-id="'+pivot+'"'))+
+   btn('caseExit','BookOpen','Read story','main','Read story')
+ }else if(!q){
+  title='What came first?'
+  body='<p>Pick the three records in order, starting with the earliest.</p><div class="answers">'+order.map((a,i)=>{
+   const num=sorted.indexOf(a),revealed=num>=0
+   return letter(i,a.node.name+(revealed?' · '+fmt(a.node.y):''),revealed?'correct':correction===a?'miss':'',revealed?'disabled':'')
+  }).join('')+'</div>'
+  if(correction)note=fmt(correction.node.y)+' is too late. Find an earlier record.'
+  else if(sorted.length)note=sorted.length+' of 3 placed. Find the next record.'
+  if(game.orderHint)note=order.map((a,i)=>letters[i]+' · '+fmt(a.node.y)).join('   /   ')
+  buttons=btn('hint','Lightbulb','Show dates','secondary','Show dates')
+ }else if(matched){
+  title=q.node.name
+  body='<div class="evidenceDate">'+ico('Check')+fmt(q.node.y)+' · '+esc(q.label)+'</div><p>'+esc(q.node.desc)+'</p>'
+  note=q.kind==='compare'?'Compare the dates. The atlas makes no claim that one caused the other.':
+   q.kind==='h'?'This link gives historical context. Other factors also shaped events.':
+   q.kind==='a'?'The archive groups these records in the same campaign.':
+   locate&&root.prec&&!['own','exact'].includes(root.prec)?'The location is approximate.':q.node.place
+  buttons=btn('caseNext','ArrowRight',step===2?'Rebuild timeline':'Next clue','main',step===2?'Rebuild timeline':'Next clue')
+ }else{
+  title=locate?'Find the site':q.kind==='compare'?'Compare the evidence':q.direction+' history'
+  const prompt=locate?(root.k==='a'?'Find the earliest indexed site for this campaign.':'Which pin marks this entry?')+' '+root.place:
+   q.prompt||'Which record fits this clue?'
+  body='<p>'+esc(prompt)+'</p>'+(!locate&&!q.prompt?'<blockquote>'+esc(q.node.desc)+'</blockquote>':'')+
+   '<div class="answers'+(locate?' locations':'')+'">'+q.choices.map((n,i)=>{
+    const missed=q.misses.has(i)
+    return letter(i,locate?coordinate(n):n.name,missed?'miss':'',missed?'disabled':'')
+   }).join('')+'</div>'
+  if(q.misses.size){
+   const wrong=q.choices[Array.from(q.misses).at(-1)]
+   note=locate?'That pin marks '+wrong.name+'. Try '+bearing(wrong,q.node)+'.':
+    wrong.name+' · '+fmt(wrong.y)+'. '+wrong.desc
+  }else if(locate)note='Tap a pin on the map or pick its letter.'
+  if(q.hinted)note=(q.misses.size?note+' ':'')+q.hint
+  buttons=btn('hint','Lightbulb','Hint','secondary','Hint')
+ }
+ const status=complete?'Case solved':q?'Clue '+(step+1)+' of 3':'Final step'
+ panel.innerHTML='<div class="spread">'+tag(status)+'<div class="row">'+btn('music','Volume2','Toggle music')+btn('caseExit','X','Exit investigation')+'</div></div>'+
+  '<div class="caseProgress">'+[0,1,2,3].map(i=>'<i class="'+(complete||step>i||step===i&&matched?'filled':step===i?'current':'')+'"></i>').join('')+'</div>'+
+  '<div class="caseSubject">'+esc(root.name)+' · '+fmt(root.y)+'</div>'+
+  '<section aria-live="polite" aria-atomic="true"><h2 tabindex="-1">'+esc(title)+'</h2>'+body+
+  (note?'<div class="clueNote">'+esc(note)+'</div>':'')+'</section>'+
+  '<div class="caseActions">'+(pivot>=0?'':btn('caseFit','Crosshair','Recenter clues','secondary','Recenter'))+buttons+'</div>'
+ panel.scrollTop=0
+ syncSound()
+ panel.querySelector('h2').focus({preventScroll:true})
+}
+function bearing(a,b){
+ const dir=['east','northeast','north','northwest','west','southwest','south','southeast']
+ return dir[(Math.round(Math.atan2(b.z-a.z,b.x-a.x)*4/Math.PI)+8)%8]
+}
+function caseAction(action,id){
+ const q=caseRound()
+ switch(action){
+  case 'music':prefMusic(!options.music||pendingSound);return
+  case 'caseExit':leaveCase();return
+  case 'caseRecord':leaveCase(id);return
+  case 'caseScenario':
+   if(scenarios[id]?.id!==game.root.id)return
+   game=null;$('casePanel').replaceChildren()
+   turns=0;aid=50;alternate=true;openSim(id);return
+  case 'caseFit':fitCase();render();return
+  case 'hint':
+   if(q)q.hinted=true
+   else game.orderHint=true
+   break
+  case 'caseNext':
+   if(!q?.solved)return
+   game.step++;fitCase();casePanel();render();return
+  case 'choose':
+   if(q?.solved||game.sorted.length===3)return
+   respond(game,+id)
+   if(game.sorted.length===3){solved.add(game.root.id);persist()}
+   break
+  default:return
+ }
+ casePanel()
+ // Only the three markers change on a guess. Reuse the terrain.
+ casePins()
+}
+function casePins(){
+ const q=caseRound(),pts=casePoints()
+ const placed=separate(pts.map(n=>project(n.x,n.z)),w,h)
+ let lines=''
+ const blocked=placed.map(p=>[p.x,p.y,25,25])
+ $('pins').innerHTML=placed.map(({x,y,px,py},i)=>{
+  const n=pts[i],pos=game.sorted.indexOf(game.order[i])
+  const right=q?q.solved&&i===q.answer:pos>=0
+  const miss=q?q.misses.has(i):game.correction===game.order[i]
+  const inactive=q?q.solved||miss:right
+  const title=q?.kind==='site'&&!right?'Site '+letters[i]:n.name
+  if(x!==px||y!==py)lines+='<path d="M'+px+' '+py+'L'+x+' '+y+'" stroke="#fbe4ac"/><circle cx="'+px+'" cy="'+py+'" r="3" fill="#fbe4ac"/>'
+  const caption=right?placeLabel(blocked,x,y,n.name,25,w<520?11:12):''
+  return btn('choose',null,letters[i]+' · '+title,'cluePin'+(right?' correct':miss?' miss':q?.solved?' faded':''),
+   (right&&q?ico('Check'):right?pos+1:letters[i])+(caption?'<span class="tag" '+caption+'>'+esc(n.name)+'</span>':''),
+   'style="left:'+x+'px;top:'+y+'px" data-id="'+i+'" '+(inactive?'disabled':''))
+ }).join('')
+ if(game.sorted.length>1){
+  const route=game.sorted.map(a=>project(a.node.x,a.node.z).join(',')).join(' ')
+  lines+='<polyline class="caseLine" fill="none" points="'+route+'" stroke="#85efe6" stroke-width="2" stroke-dasharray="5 5"/>'
+ }
+ $('lines').innerHTML=lines
+ return blocked
+}
+function renderCaseMap(){
+ const blocked=casePins()
+ // Different periods can share the board. Use relief, not anachronistic
+ // borders or the discovery fog that could give the answer away.
+ drawMap({ctx,w,h,pad,cam,opts:{...options,routes:false,borders:false},projection:project,
+  year:0,clear:true,blocked,features:[],routes:[]})
+}
+
 function showModal(title,body,eyebrow='Humanity to Singularity'){
  $('sheet').innerHTML='<div class="spread">'+tag(eyebrow)+btn('dismiss','X','Close')+'</div><h2>'+title+'</h2>'+body
  if(!$('modal').open)$('modal').showModal()
@@ -371,7 +600,7 @@ function toggle(key,name,sub=''){
  return '<label class="option"><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" data-pref="'+key+'" '+(options[key]?'checked':'')+'></label>'
 }
 function settings(){
- showModal('Settings',orientationButton()+toggle('music','Ambient music','Dusk · Piano, strings and oud')+'<label class="option">Volume<input id="volume" type="range" min="0" max="80" value="'+options.volume+'"></label>'+toggle('motion','Animation','Site highlights, discoveries and moving trade routes')+toggle('archive','Local records','Reveal battles, people and inventions as you zoom.')+'<div class="section">'+tag('On this device')+'<p>'+known.size+' discoveries · '+done.size+' chains completed</p><div class="actions">'+btn('help','CircleHelp','How to play','secondary','Help')+btn('reset','RotateCcw','Reset chronicle','secondary','Reset progress')+'</div></div>')
+ showModal('Settings',orientationButton()+toggle('music','Ambient music','Dusk · Piano, strings and oud')+'<label class="option">Volume<input id="volume" type="range" min="0" max="80" value="'+options.volume+'"></label>'+toggle('motion','Animation','Site highlights, discoveries and moving trade routes')+toggle('archive','Local records','Reveal battles, people and inventions as you zoom.')+'<div class="section">'+tag('On this device')+'<p>'+known.size+' discoveries · '+done.size+' chains completed · '+solved.size+' investigations completed</p><div class="actions">'+btn('help','CircleHelp','How to play','secondary','Help')+btn('reset','RotateCcw','Reset chronicle','secondary','Reset progress')+'</div></div>')
 }
 function layers(){
  const y=snapshot()
@@ -407,7 +636,7 @@ function orientationButton(){
  return phone()?btn('orientation',options.portrait?'Maximize2':'Minimize2','Change mobile orientation','secondary full',options.portrait?'Switch to landscape':'Allow portrait'):''
 }
 const topics=[
- ['Map','World map','Tap a marker to read its story. Numbers open groups. Drag to move and pinch to zoom.'],
+ ['Map','World map','Drag or pinch to move. Tap a site to investigate clues or read. Focus hides both bars until you tap their tabs.'],
  ['Network','Connections','Pick a related entry to follow it. Dashed lines show context, groups or participation.'],
  ['GitFork','Sandbox','Change an outcome and play ten turns to see what might follow. Scores are fictional.'],
  ['Hourglass','Chronicle & Free Explore','Discover a site to advance, or tap the timeline mode to jump to any year.'],
@@ -429,6 +658,8 @@ function begin(portrait){
 $('modal').addEventListener('cancel',e=>{if(!options.toured){e.preventDefault();begin(false)}})
 function help(){
  showModal('How to explore',topicCards()+
+ '<h3>Focus on the map</h3><p>Press F or tap Focus to hide the bars. Tap the date for tools, the swords to find conflicts or Timeline to change periods. Tap the map to tuck the bars away. Exit focus restores the full view.</p>'+
+ '<h3>Investigate a site</h3><p>Find its location, match two clues and put the three records in order. Tap a letter on the map or its matching button. Use Hint for help. A time comparison only places records in time. Your answers never unlock future periods.</p>'+
  '<h3>Read a map</h3><p>The date counts discoveries in the current period. Tap the count to see every guided site. The globe zooms out and the crosshair resets the view. Layers controls borders, place names, grid, trade routes and local records. Zoom in to see more entries.</p>'+
  '<h3>Follow a connection</h3><p>Incoming entries point to your selection. Outgoing entries point away. Tap the center to read, use the side arrows or swipe a column to see more. Back retraces your steps. A lock marks a preview of a future entry.</p>'+
  '<p>Solid lines show a specific relationship such as trade or mentorship. A dashed line can mean shared context, a campaign, participation or nearby places. Neither establishes a sole cause.</p>'+legend()+
@@ -469,9 +700,10 @@ let finderPage=0
 const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const aliases={ww2:'ww2 wwii world war ii world war 2 ww ii',ww1:'ww1 wwi world war i world war 1 ww i',Q2355467:'british raj india',rebellion:'british raj india'}
 const searchText=n=>n.search??=normalize(n.name+' '+n.place+' '+fmt(n.y)+' '+(aliases[n.id]||''))
-function find(title='Search history',lst=null){
- query='';category='all';centerList=lst;finderPage=0
+function find(title='Search history',lst=null,kind='all'){
+ query='';category=kind;centerList=lst;finderPage=0
  showModal(esc(title),'<div class="searchbar">'+ico('Search')+'<input id="query" placeholder="Search a person, place or event" aria-label="Search entries" autocomplete="off"></div><div class="spread"><span id="found"></span><select id="filter" aria-label="Category"><option value="all">All types</option>'+Object.entries(types).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select></div><div id="results"></div>',lst?'Local index':'World index')
+ $('filter').value=category
  results()
  if(!lst&&w>700)$('query').focus()
 }
@@ -543,13 +775,18 @@ function showSim(){
   '<p><strong>Simulated conflicts</strong><br>'+esc(r.wars.join(' · ')||'No new fronts')+'</p><button class="more" data-do="model">How the model works '+ico('CircleHelp')+'</button>'
  $('time').innerHTML='<div class="tempo">'+btn('simReset','RotateCcw','Reset scenario','back')+'<span class="mode">'+when+'<small> Turn '+turns+' / 10</small></span></div><input id="turn" type="range" aria-label="Simulation turn" min="0" max="10" value="'+turns+'">'+btn('simNext','ChevronsRight',turns===10?'Restart simulation':'Next turn','main',turns===10?'Restart':'Next turn')
 }
-function zoom(f,x=w/2,y=h/2){
+let wheelTimer=0
+function zoom(f,x=w/2,y=h/2,wheel=false){
  if(view==='web')return
  const a=cam,old=a.z
- a.z=clamp(old*f,minZoom(),180)
+ a.z=clamp(old*f,game?Math.min(old,minZoom()):minZoom(),180)
  a.x+=(x-w/2)*(1/old-1/a.z)
  a.y+=(y-h/2)*(1/old-1/a.z)*(-1/1.12)
- bound();draw()
+ bound()
+ if(!wheel){draw();return}
+ clearTimeout(wheelTimer)
+ wheelTimer=setTimeout(()=>{wheelTimer=0;if(!drag)draw()},95)
+ previewMap()
 }
 function bound(){
  if(view!=='web'){cam.x=clamp(cam.x,-174,174);cam.y=clamp(cam.y,-69,79)}
@@ -620,7 +857,14 @@ music.ontimeupdate=()=>{
 }
 function act(action,id){
  const modal=$('modal')
+ if(game)return caseAction(action,id)
+ if(action==='edge'){setEdge(edge===id?'':id);return}
+ if(edge&&!['prev','next','jump','period','timeline','free','chron','settings','music','layers','plus','minus','fit','world','help'].includes(action))setEdge('')
  switch(action){
+  case 'conflicts':find('Find a conflict',null,'w');return
+  case 'focus':toggleFocus();return
+  case 'expand':expanded=focus;showCard();$('card').scrollTop=0;draw();return
+  case 'investigate':startCase();return
   case 'begin':begin(false);return
   case 'landscape':orientation(false);return
   case 'portrait':begin(true);return
@@ -663,7 +907,7 @@ function act(action,id){
  }
  if(modal.open)modal.close()
  switch(action){
-  case 'confirmReset':known.clear();done.clear();recent=[];step=frontier=0;save.chronStep=0;free=false;exact=null;home();break
+  case 'confirmReset':known.clear();done.clear();solved.clear();recent=[];step=frontier=0;save.chronStep=0;free=false;exact=null;home();break
   case 'home':case 'map':if(view==='web'&&focus&&available(get(focus)))gotoMap(get(focus));else home();break
   case 'backmap':gotoMap(get(focus));break
   case 'web':if(view!=='web'||card)openWeb(get(focus));break
@@ -681,8 +925,8 @@ function act(action,id){
   case 'next':move(step+1);break
   case 'close':closeCard();break
   case 'fit':if(view==='sim')fitSim();else if(view==='web')resetGraph();else if(card)center(get(focus));else fit();draw();break
-  case 'plus':zoom(1.45);break
-  case 'minus':zoom(1/1.45);break
+  case 'plus':zoom(1.45);return
+  case 'minus':zoom(1/1.45);return
   case 'context':filter=filter==='all'?'causal':'all';resetGraph();chrome();render();break
   case 'alt':alternate=!!+id;showSim();draw();break
   case 'simNext':turns=(turns+1)%11;showSim();draw();break
@@ -732,7 +976,7 @@ function previewMap(){
  if(previewFrame)return
  previewFrame=requestAnimationFrame(()=>{
   previewFrame=0
-  if(!drag||view==='web'||!painted)return
+  if((!drag&&!wheelTimer)||view==='web'||!painted)return
   const scale=cam.z/painted.z,x=(painted.x-cam.x)*cam.z,y=(cam.y-painted.y)*cam.z*1.12
   if(Math.abs(x)>pad*scale+(scale-1)*w/2||Math.abs(y)>pad*scale+(scale-1)*h/2||scale>1.45){render();return}
   surface.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
@@ -743,15 +987,17 @@ stage.addEventListener('click',e=>{
  if(ignoreTap&&e.detail){e.preventDefault();e.stopPropagation();ignoreTap=false}
 },true)
 stage.onpointerdown=e=>{
- if(!db||e.button!==0||pointers.size>=2||e.target.closest('aside,#controls,#epoch,select,.railhead,.rewind'))return
+ if(!db||e.button!==0||pointers.size>=2||e.target.closest('aside,#controls,#epoch,select,.railhead,.rewind,#edges'))return
+ const wasOpen=!!edge
+ if(edge)setEdge('')
  const button=e.target.closest('button')
- if(button&&!button.matches('.pin,.relativeNode,.centralNode'))return
+ if(button&&!button.matches('.pin,.relativeNode,.centralNode,.cluePin'))return
  // A mouse can leave a pin between moves. Preserve native taps by
  // capturing on the pin until the movement threshold is crossed.
  const target=button||stage
  target.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,[e.clientX,e.clientY])
- drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,button,moved:pointers.size>1,side:button?.dataset.side}
+ drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,button,wasOpen,moved:pointers.size>1,side:button?.dataset.side}
  if(pointers.size>1){drag.pinch=pinch();ignoreTap=true}
 }
 stage.onpointermove=e=>{
@@ -764,7 +1010,7 @@ stage.onpointermove=e=>{
  stage.classList.add('dragging')
  if(pointers.size>1){
   const p=pinch(),q=drag.pinch,r=stage.getBoundingClientRect(),z=cam.z
-  if(q.gap>1)cam.z=clamp(z*p.gap/q.gap,minZoom(),180)
+  if(q.gap>1)cam.z=clamp(z*p.gap/q.gap,game?Math.min(z,minZoom()):minZoom(),180)
   cam.x+=(q.x-r.left-w/2)/z-(p.x-r.left-w/2)/cam.z
   cam.y-=((q.y-r.top-h/2)/z-(p.y-r.top-h/2)/cam.z)/1.12
   drag.pinch=p
@@ -787,9 +1033,10 @@ stage.onpointerup=stage.onpointercancel=e=>{
   if(Math.abs(d)>24)pageRail(i,d<0?1:-1)
   return
  }
- if(g.button||e.type!=='pointerup')return
+ if(g.button||g.wasOpen||game||e.type!=='pointerup')return
  if(card){closeCard();return}
  if(view==='map'){
+  if(wheelTimer)render()
   const r=stage.getBoundingClientRect(),x=e.clientX-r.left+pad,y=e.clientY-r.top+pad
   const f=features.findLast(([path])=>ctx.isPointInPath(path,x*dpr,y*dpr,'evenodd'))
   if(f)inspect(f[1])
@@ -797,15 +1044,22 @@ stage.onpointerup=stage.onpointercancel=e=>{
 }
 stage.addEventListener('wheel',e=>{
  if(view==='web'||e.target.closest('aside,select'))return
- e.preventDefault();let r=stage.getBoundingClientRect();zoom(Math.exp(-clamp(e.deltaY,-150,150)*.0025),e.clientX-r.left,e.clientY-r.top)
+ e.preventDefault();let r=stage.getBoundingClientRect();zoom(Math.exp(-clamp(e.deltaY,-150,150)*.0025),e.clientX-r.left,e.clientY-r.top,true)
 },{passive:false})
 document.addEventListener('keydown',e=>{
  if(!db||$('modal').open||!promptRotation.hidden||/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return
+ if(game){
+  if(e.key==='Escape'){e.preventDefault();caseAction('caseExit')}
+  else if(/^[abc123]$/i.test(e.key)){e.preventDefault();caseAction('choose','abc123'.indexOf(e.key.toLowerCase())%3)}
+  return
+ }
+ if(view==='map'&&e.key.toLowerCase()==='f'&&!e.repeat){e.preventDefault();toggleFocus();return}
+ if(e.key==='Escape'&&edge){e.preventDefault();setEdge('');return}
  if(view==='web'&&e.key.startsWith('Arrow')){
   e.preventDefault()
   pageRail(e.key==='ArrowUp'||e.key==='ArrowDown'?0:1,['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);return
  }
- let k={ArrowRight:view==='sim'?'simNext':'next',ArrowLeft:view==='sim'?null:'prev','+':'plus','=':'plus','-':'minus','/':'search',Escape:card?'close':'home'}[e.key]
+ let k={ArrowRight:view==='sim'?'simNext':'next',ArrowLeft:view==='sim'?null:'prev','+':'plus','=':'plus','-':'minus','/':'search',Escape:card?'close':focused()?'focus':'home'}[e.key]
  if(k){e.preventDefault();act(k)}
 })
 window.addEventListener('resize',resize)
@@ -845,7 +1099,7 @@ async function boot(){
  loadImages(draw)
  const str=await (await fetch('./data/chronicle.txt')).text();db=build(parseChronicle(str));items=[...db.core]
  if(free)step=save.viewStep??step
- resize();document.fonts.ready.then(draw)
+ layout();resize();document.fonts.ready.then(draw)
  if(!options.toured)welcome()
  if(options.music)playSound()
  try{
@@ -854,7 +1108,7 @@ async function boot(){
   loading=false;archiveReady=true
   if($('modal').open&&$('results'))results()
   if($('modal').open&&$('sheet').querySelector('.daily'))journal()
-  if(card)showCard();if(view==='web'){const old=pages;resetGraph();pages=old;graphTools();if($('modal').open&&$('connectionsList'))buildIndex()}draw()
+  if(card&&!game)showCard();if(view==='web'){const old=pages;resetGraph();pages=old;graphTools();if($('modal').open&&$('connectionsList'))buildIndex()}draw()
  }catch(e){console.error(e);loading=false;toast('The extended index could not load. Reload to retry.')}
 }
 boot().catch(e=>{console.error(e);toast('Unable to load the chronicle. Please reload.')})
