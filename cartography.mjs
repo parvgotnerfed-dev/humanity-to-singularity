@@ -28,8 +28,8 @@ const early=[
 const palette=['#f5cb84','#58decf','#b598de','#8da6fe','#71c69a','#dc9e79','#a8ba8b','#71bfde']
 const imgs={}
 export function loadImages(redraw){
- for(let s of ['east','atlas','mist']){
-  const img=new Image();img.onload=()=>{imgs[s]=img;redraw()};img.src='./assets/'+s+'.webp'
+ for(let s of ['east','atlas']){
+  const img=new Image();img.decoding='async';img.onload=async()=>{try{await img.decode()}catch{}imgs[s]=img;redraw()};img.src='./assets/'+s+'.webp'
  }
 }
 export function rose(){
@@ -41,8 +41,29 @@ export function rose(){
  }
  return s+'<circle cx="50" cy="59" r="4" fill="#15191e"/><text fill="#e6d4ae" stroke="none" x="50" y="12" text-anchor="middle" font-family="Cinzel" font-size="14">N</text></svg>'
 }
+// Coordinates are immutable hundredths of a degree. Cache per polygon to
+// avoid drawing whole archipelagos and overseas territories at local zoom.
+const shapes=new WeakMap()
+function geometry(poly){
+ if(shapes.has(poly))return shapes.get(poly)
+ let west=180,east=-180,north=-90,south=90
+ const path=new Path2D()
+ for(const ring of poly){
+  let first=true
+  for(const p of ring){
+   const x=p[0]/100,y=p[1]/100
+   west=Math.min(west,x);east=Math.max(east,x);north=Math.max(north,y);south=Math.min(south,y)
+   if(first)path.moveTo(x,y);else path.lineTo(x,y)
+   first=false
+  }
+  path.closePath()
+ }
+ const result={path,west,east,north,south}
+ shapes.set(poly,result);return result
+}
 export function drawMap(env){
  let {ctx:c,w,h,cam,opts,db,known,year,lands,projection:at,current,focus,sim,frame,clear,stamps}=env
+ const pad=env.pad,fullW=w+pad*2,fullH=h+pad*2
  let z=cam.z,s=z*1.12,opening=year===-3300&&!sim
  function line(coords,scale=1,path=null){
   let t=path||c
@@ -52,25 +73,33 @@ export function drawMap(env){
   if(!img)return
   let [x,y]=at(x1,y1),[r,b]=at(x2,y2);c.drawImage(img,x,y,r-x,b-y)
  }
- c.fillStyle='#091929';c.fillRect(0,0,w,h);image(imgs.atlas,-180,90,180,-90)
+ c.fillStyle='#091929';c.fillRect(-pad,-pad,fullW,fullH);image(imgs.atlas,-180,90,180,-90)
  if(z>8||!imgs.atlas)image(imgs.east,7,56,103,2)
- c.save();c.fillStyle=opening?'#07152539':'#07142348';c.fillRect(0,0,w,h)
- const labels=[],blocked=[]
+ c.save();c.fillStyle=opening?'#07152526':'#07142329';c.fillRect(-pad,-pad,fullW,fullH)
+ const labels=[],blocked=env.blocked||[]
  function label(x,y,name,color,angle=0,sz=12,style='serif',spacing=1.5,priority=false){
-  if(x<36||y<30||x>w-36||y>h-30||x<Math.min(375,w*.5)&&y<175||Math.abs(x-w/2)<195&&y>h-84||y>h-165&&x>w-100)return
-  if(current.some(n=>{let p=at(n.x,n.z);return Math.abs(x-p[0])<105&&Math.abs(y-p[1]-20)<65}))return
+  if(x<8||y<9||x>w-8||y>h-9)return
   c.save();c.font=style==='region'?'500 '+sz+'px Cinzel,Georgia':style==='serif'?'italic '+sz+'px Georgia':'500 '+sz+'px Inter'
   if('letterSpacing' in c)c.letterSpacing=spacing+'px'
   let r=Math.min(c.measureText(name).width/2,120)
-  if(!priority&&blocked.some(a=>Math.abs(a[0]-x)<a[2]+r&&Math.abs(a[1]-y)<22)){c.restore();return}
-  blocked.push([x,y,r]);c.textAlign='center';c.textBaseline='middle';c.shadowColor='#02121d';c.shadowBlur=5;c.fillStyle=color;c.translate(x,y);c.rotate(angle*Math.PI/180);c.fillText(name,0,0,245);c.restore()
+  let ang=angle*Math.PI/180,rx=Math.abs(Math.cos(ang))*r+8,ry=Math.abs(Math.sin(ang))*r+sz*.68+2
+  if(x<rx||x>w-rx||y<ry||y>h-ry||blocked.some(a=>Math.abs(a[0]-x)<a[2]+rx&&Math.abs(a[1]-y)<a[3]+ry)){c.restore();return}
+  blocked.push([x,y,rx,ry]);c.textAlign='center';c.textBaseline='middle';c.shadowColor='#02121d';c.shadowBlur=5;c.fillStyle=color;c.translate(x,y);c.rotate(angle*Math.PI/180);c.fillText(name,0,0,245);c.restore()
  }
  if(!opening&&!sim&&opts.borders&&lands){
+  const dx=(w/2+pad+2)/z,dy=(h/2+pad+2)/s
+  const matrix=new DOMMatrix([z,0,0,-s,...at(0,0)])
   for(let a of lands){
    let [name,owner,lon,lat,rings,id]=a
    let hash=0;for(let ch of owner||name)hash=(hash*7+ch.charCodeAt(0))%997
    let col=palette[hash%8],path=new Path2D()
-   for(let poly of rings)for(let ring of poly){line(ring,100,path);path.closePath()}
+   let visible=false
+   for(let poly of rings){
+    const shape=geometry(poly)
+    if(shape.east<cam.x-dx||shape.west>cam.x+dx||shape.north<cam.y-dy||shape.south>cam.y+dy)continue
+    path.addPath(shape.path,matrix);visible=true
+   }
+   if(!visible)continue
    c.fillStyle=col+(id===focus?'72':'28');c.strokeStyle=col+(id===focus?'fb':'8a');c.lineWidth=id===focus?2:.8;c.fill(path,'evenodd');c.stroke(path)
    let [px,py]=at(lon,lat)
    if(px>0&&px<w&&py>0&&py<h)labels.push([px,py,name,'#f0ecd8c7',0,11,'sans',.45])
@@ -96,24 +125,20 @@ export function drawMap(env){
  if(opts.grid){
   let unit=z<7?30:z<19?10:z<44?5:2
   c.lineWidth=.7;c.strokeStyle='#adcfdf1b';c.beginPath()
-  for(let x=-180;x<=180;x+=unit){let [px]=at(x,0);c.moveTo(px,0);c.lineTo(px,h)}
-  for(let y=-90;y<=90;y+=unit){let py=at(0,y)[1];c.moveTo(0,py);c.lineTo(w,py)}
+  for(let x=-180;x<=180;x+=unit){let [px]=at(x,0);c.moveTo(px,-pad);c.lineTo(px,h+pad)}
+  for(let y=-90;y<=90;y+=unit){let py=at(0,y)[1];c.moveTo(-pad,py);c.lineTo(w+pad,py)}
   c.stroke()
   c.strokeStyle='#c0d6da48';c.lineWidth=1;c.beginPath()
-  for(let x=-180;x<180;x+=unit)for(let y=-90;y<=90;y+=unit){
+  for(let x=Math.ceil(Math.max(-180,cam.x-w/2/z)/unit)*unit;x<=Math.min(180,cam.x+w/2/z);x+=unit)for(let y=Math.ceil(Math.max(-90,cam.y-h/2/s)/unit)*unit;y<=Math.min(90,cam.y+h/2/s);y+=unit){
    let [px,py]=at(x,y);if(px<0||px>w||py<0||py>h)continue
    c.moveTo(px-2.5,py);c.lineTo(px+2.5,py);c.moveTo(px,py-2.5);c.lineTo(px,py+2.5)
   }c.stroke()
  }
  if(!clear&&!sim){
   const fog=env.fog,fc=fog.getContext('2d')
-  if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}
-  fc.clearRect(0,0,w,h);fc.fillStyle='#06132582';fc.fillRect(0,0,w,h)
-  if(imgs.mist){
-   fc.globalAlpha=.29;fc.globalCompositeOperation='screen'
-   fc.drawImage(imgs.mist,0,0,w,h);fc.globalCompositeOperation='source-atop'
-   fc.fillStyle='#0a1e32';fc.globalAlpha=.34;fc.fillRect(0,0,w,h);fc.globalAlpha=1
-  }
+  if(fog.width!==fullW||fog.height!==fullH){fog.width=fullW;fog.height=fullH}
+  fc.setTransform(1,0,0,1,pad,pad)
+  fc.clearRect(-pad,-pad,fullW,fullH);fc.fillStyle='#0311255a';fc.fillRect(-pad,-pad,fullW,fullH)
   fc.globalCompositeOperation='destination-out'
   function reveal(p,full){
    let [x,y]=at(p.x,p.z),r=Math.max(48,Math.min(530,(full?15:opening?12:7)*z))
@@ -123,9 +148,9 @@ export function drawMap(env){
   }
   for(let p of current)reveal(p,false)
   for(let p of known)if(p&&p.y<=year)reveal(p,true)
-  fc.globalCompositeOperation='source-over';c.drawImage(fog,0,0)
+  fc.globalCompositeOperation='source-over';c.drawImage(fog,-pad,-pad)
  }
- if(opts.names){
+ if(opts.names&&!sim){
   for(let n of names){
    let [x,y,name,angle=0,k]=n
    if((k===2&&z>8)||(k!==2&&z<=8)||k===1&&(!opening||z<13))continue
@@ -139,7 +164,7 @@ export function drawMap(env){
   let col=migration?'#e5a694':'#7ec8ff'
   c.beginPath();line(route);c.strokeStyle=col;c.lineWidth=1.45;c.setLineDash([5,5]);c.shadowBlur=5;c.shadowColor=col;c.stroke();c.shadowBlur=0;c.setLineDash([])
   if(z>7){let q=route[route.length>>1];label(...at(q[0],q[1]-.85),title,col,0,11,'sans',.4)}
-  env.routes.push({route,col})
+  if(opts.motion)env.routes.push({route,col})
  }
  c.restore()
 }

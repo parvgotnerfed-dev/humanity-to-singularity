@@ -1,3 +1,4 @@
+import {whatifs} from './data/whatifs.mjs'
 import {lineage} from './data/lineage.mjs'
 export const types={c:'Civilization',w:'Conflict',p:'Person',t:'Turning point',i:'Innovation',b:'Diplomacy',r:'Trade route',a:'Campaign group',f:'Participant'}
 export const threads={m:'Mentorship',g:'Knowledge',e:'Emulation',r:'Conflict',b:'Exchange & diplomacy',d:'Consequence',h:'Historical context',a:'Grouped conflict',f:'Participation',l:'Local context'}
@@ -68,8 +69,10 @@ export function build(core){
   let a=local(n,8).filter(x=>x.core)
   return a.sort((u,v)=>distance(n,u)-distance(n,v))[0]
  }
- const archive=(people,innov,early,battles,lands)=>{
+ function* archiveSteps(people,innov,early,battles,lands){
+  let count=0
   for(let [id,name,y,x,z,job,city]of people){
+   if(++count%350===0)yield
    if(names.has(name)&&names.get(name).k==='p')continue
    add({id:'P'+id,name,y,x,z,k:'p',place:city,desc:job+' · Recorded birthplace. '+(y<0?'Ancient dates and identities can be uncertain or traditional.':'Date denotes birth, not public activity.'),src:'people',url:'https://en.wikipedia.org/?curid='+id})
   }
@@ -89,6 +92,7 @@ export function build(core){
   const conflicts=new Map(),fighters=new Map()
   const campaigns={'World War I':'ww1','World War II':'ww2','Civil War in Syria':'syria','Syrian Civil War':'syria','French Revolutionary Wars':'french','American Civil War':'civil','American Revolutionary War':'america',"Seven Years' War":'seven',"Thirty Years' War":'thirty','Napoleonic Wars':'napoleon','Second Punic War':'punic','First Punic War':'punic','Third Punic War':'punic','Korean War':'korea','Wars of Alexander the Great':'alex','Vietnam War':'vietnam','War in Afghanistan (2001 to 2021)':'sept','Iran-Iraq War':'iraqIran','Russo-Japanese War':'russo','Gulf War':'gulf','Iraq War':'invasion'}
   for(let [id,name,y,x,z,place,group,prec,rank,members=[],result,slug] of battles){
+   if(++count%350===0)yield
    let sides=[...new Set(members.map(a=>a[1]).filter(Boolean))]
    let n=add({id,name,y,x,z,k:'w',place:place||group||'Battle site',desc:[group&&group!==place?group:'',sides.join(' / '),result].filter(Boolean).join(' · ')||'Battle recorded at this location. No outcome is supplied by the index.',src:'battles',rank,url:'https://www.wikidata.org/wiki/'+id})
    n.prec=prec;n.wa=slug
@@ -119,6 +123,7 @@ export function build(core){
   let seen=new Map()
   for(let y of Object.keys(lands).map(Number).sort((a,b)=>a-b)){
    for(let a of lands[y]){
+   if(++count%350===0)yield
     let [name,parent,x,z]=a,key=name+'|'+parent
     if(!seen.has(key)){
      let n=add({id:'T'+seen.size,k:'c',name,y,x,z,place:parent||'Historical map',desc:'Cultural or political area in the atlas. Dates indicate mapped snapshots, not founding or dissolution.',src:'lands',snaps:[]})
@@ -129,6 +134,7 @@ export function build(core){
   }
   // Link like-named mapped regions to their other snapshots, never as asserted causes.
   for(let a of seen.values()){
+   if(++count%350===0)yield
    const other=names.get(a.name)
    if(other!==a&&other.k==='c')link(other.id,a.id,'l')
    if(a.place!=='Historical map'){
@@ -139,11 +145,15 @@ export function build(core){
   cells.clear()
   for(let n of nodes.values()){let k=key(n.x,n.z);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(n)}
  }
- return {core:core.nodes,nodes,incoming,outgoing,local,region,years,batch,bucket,archive,cells}
+ function archive(...tables){
+  const steps=archiveSteps(...tables)
+  while(!steps.next().done){}
+ }
+ return {archiveSteps,core:core.nodes,nodes,incoming,outgoing,local,region,years,batch,bucket,archive,cells}
 }
 export const distance=(n,a)=>Math.hypot(n.x-a.x,n.z-a.z, (a.y-n.y)/45)
-export function traverse(db,id,depth=2,mode='both',filter='all'){
- let levels=new Map([[id,0]]),edges=new Set(),extra=[],truncated=false
+export function traverse(db,id,depth=2,mode='both',filter='all',limit=120){
+ let levels=new Map([[id,0]]),edges=new Set(),extra=[],truncated=false,parent=new Map()
  for(let dir of mode==='both'?[-1,1]:mode==='past'?[-1]:[1]){
   let queue=[[id,0]],visited=new Set([id])
   for(let [v,d] of queue){
@@ -152,12 +162,12 @@ export function traverse(db,id,depth=2,mode='both',filter='all'){
    for(let e of list){
     if(filter==='causal'&&['h','l','a','f'].includes(e.kind))continue
     let target=dir===1?e.to:e.from
-    if(d>0&&['a','l','f'].includes(e.kind)&&db.nodes.get(id).core&&db.nodes.get(v).core)continue
-    if(!levels.has(target)&&!db.nodes.get(target).core&&extra.length>120&&['a','l','f'].includes(e.kind)){truncated=true;continue}
+    if(limit!==Infinity&&d>0&&['a','l','f'].includes(e.kind)&&db.nodes.get(id).core&&db.nodes.get(v).core)continue
+    if(!levels.has(target)&&!db.nodes.get(target).core&&extra.length>limit&&['a','l','f'].includes(e.kind)){truncated=true;continue}
     edges.add(e)
     if(!visited.has(target)){
      visited.add(target);queue.push([target,d+1])
-     if(!levels.has(target)){levels.set(target,dir*(d+1));if(!db.nodes.get(target).core)extra.push(target)}
+     if(!levels.has(target)){parent.set(target,v);levels.set(target,dir*(d+1));if(!db.nodes.get(target).core)extra.push(target)}
     }
    }
   }
@@ -169,13 +179,14 @@ export function traverse(db,id,depth=2,mode='both',filter='all'){
   for(let a of close){
    let prev=a.y<n.y
    if((prev&&mode==='future')||(!prev&&mode==='past'))continue
-   levels.set(a.id,prev?-1:1)
+   levels.set(a.id,prev?-1:1);parent.set(a.id,id)
    edges.add({from:prev?a.id:id,to:prev?id:a.id,kind:'l'})
   }
  }
- return {levels,edges:[...edges],truncated}
+ return {levels,edges:[...edges],truncated,parent}
 }
 export const scenarios=[
+ ...whatifs,
  {id:'Q179670',other:'Persia holds the line',real:'Macedonian breakthrough',sites:['Nineveh','Babylon','Susa','Persepolis','Ecbatana'],coords:[[43.15,36.35],[44.42,32.54],[48.26,32.19],[52.89,29.94],[48.5,34.8]],leaders:['Macedon','Persia'],innovation:'Greek scholarship',wars:['Tigris crossing','Siege of Babylon','Susiana campaign','Persian Gates','Median revolt'],facts:'Alexander took Babylon, Susa and Persepolis. His successors divided the empire.',step:2},
  {id:'Q160077',other:'The siege is lifted',real:'Ottoman victory',sites:['Constantinople','Galata','Thrace','Morea','Trebizond'],coords:[[28.97,41.01],[29.1,41.22],[26.4,41.4],[22.4,37.5],[39.7,41.0]],leaders:['Ottomans','Byzantine allies'],innovation:'Siege artillery',wars:['Bosporus blockade','Galata siege','Thracian campaign','Morea expedition','Black Sea campaign'],facts:'Mehmed II made the city an Ottoman capital. Morea and Trebizond fell in the following decade.',step:3},
  {id:'missile',other:'Air strikes begin',real:'Negotiated withdrawal',sites:['Cuba','Florida Strait','Bahamas passage','Jamaica passage','Yucatán Channel'],coords:[[-82.4,23.1],[-81.3,24.5],[-77,25],[-76.8,18],[-85.7,21.6]],leaders:['Civil access','Military restrictions'],innovation:'Crisis communications',wars:['Cuban air conflict','Naval escalation','Atlantic blockade','Caribbean intervention','Regional war'],facts:'A negotiated withdrawal ended the crisis. A direct communications link followed in 1963.',step:1,mod:[-5,3,7,2,4]},
@@ -187,7 +198,8 @@ export const scenarios=[
 ]
 // All quantities are game units. Shared rules propagate local control, diffusion and conflict.
 export function simulate(s,alt,turns,aid=50){
- let tension=alt?73:31,access=alt?34:68,tech=alt?12:34,land=[alt?1:0,1,1,1,1],wars=[],log=[]
+ const initial=alt?s.start??[73,34,12,[1,1,1,1,1]]:[31,68,34,[0,1,1,1,1]]
+ let [tension,access,tech,zones]=initial,land=zones.slice(),wars=[],log=[]
  for(let t=0;t<turns;t++){
   let old=land.slice(),index=t%5
   let pressure=access+aid*.28+(index&&!old[index-1]?15:0)-tension*.38+(s.mod?.[index]||0)
@@ -199,5 +211,7 @@ export function simulate(s,alt,turns,aid=50){
   tension=Math.max(0,Math.min(100,tension+4+land[index]*4-Math.round(aid/6)-open))
   log.push([open,tech,tension,wars.length])
  }
- return {land,wars,tech,tension,access,log}
+ const phase=turns<3?0:turns<7?1:land.filter(Boolean).length>=3?2:3
+ const story=alt?s.story?.[phase]:null
+ return {land,wars,tech,tension,access,log,story}
 }

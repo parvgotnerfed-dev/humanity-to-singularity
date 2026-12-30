@@ -1,0 +1,102 @@
+// Each imagined path has an opening, a midpoint and two possible endings.
+// Initial values are game parameters: tension, access, diffusion, zone flags.
+export const whatifs=[
+ {
+  id:'Q2355467',title:'India without the British Raj',step:10,
+  question:'What if the East India Company stayed a trading power?',
+  facts:'After Buxar in 1764, the Company secured revenue rights in 1765. Crown rule came much later, in 1858.',
+  real:'Company wins at Buxar',other:'Indian coalition holds',
+  sites:['Buxar','Patna','Murshidabad','Lucknow','Delhi'],coords:[[83.98,25.56],[85.1,25.6],[88.27,24.18],[80.95,26.85],[77.21,28.66]],
+  leaders:['Company influence','Regional powers'],innovation:'Company tax administration',
+  wars:['Ganges crossing','Patna garrison fight','Bengal succession crisis','Awadh frontier clash','Delhi siege'],
+  mod:[-26,14,-38,-22,-26],start:[64,46,11,[1,1,1,1,1]],
+  story:['The coalition refuses the Company a tax base. Merchants can still buy textiles, but an army now needs financing from overseas.',
+   'Awadh and Bengal negotiate separate customs agreements. London must choose between costly garrisons and trade on local terms.',
+   'Regional treasuries still fund their own armies. Without a large Company state to inherit, Britain has no clear path to a Raj. Rival courts still compete for power.',
+   'Commercial treaties give the Company a foothold again. British influence grows through contracts, while a transfer to Crown rule remains uncertain.']
+ },
+ {
+  id:'rebellion',title:'The uprising of 1857',step:3,
+  question:'What if the rebels secured a negotiated settlement?',
+  facts:'The uprising spread from Meerut. In 1858 the British Crown took over the Company’s administration.',
+  real:'Direct Crown rule',other:'Regional settlement',
+  sites:['Meerut','Delhi','Kanpur','Lucknow','Jhansi'],coords:[[77.7,28.99],[77.21,28.66],[80.33,26.45],[80.95,26.85],[78.57,25.45]],
+  leaders:['Crown administration','Local councils'],innovation:'Central tax collection',
+  wars:['Meerut mutiny','Delhi blockade','Kanpur revolt','Awadh fighting','Bundelkhand campaign'],
+  mod:[-5,13,-12,-10,9],start:[65,47,23,[1,1,1,1,1]],
+  story:['A truce lets local councils keep their garrisons. They now need a common position on revenue and command.',
+   'Rail access and army recruitment become bargaining tools. Some councils offer tax payments in return for autonomy.',
+   'Regional councils keep most fiscal power. The subcontinent has several governments with different deals with Britain.',
+   'The Crown gains fiscal authority through separate deals. A settlement leaves many councils with less autonomy than they sought.']
+ },
+ {
+  id:'Q369560',title:'Baghdad survives the siege',step:5,
+  question:'What if Baghdad negotiated safe passage in 1258?',
+  facts:'Hülegü’s army sacked Baghdad and ended Abbasid rule there. Scholarship continued elsewhere.',
+  real:'Mongols take the city',other:'A tribute agreement',
+  sites:['Baghdad','Mosul','Tabriz','Damascus','Cairo'],coords:[[44.36,33.31],[43.13,36.34],[46.3,38.1],[36.29,33.51],[31.24,30.04]],
+  leaders:['Imperial network','Local courts'],innovation:'Courier network',
+  wars:['Tigris revolt','Mosul standoff','Tabriz succession','Syrian front','Nile campaign'],
+  mod:[-6,1,9,-19,-25],start:[64,37,29,[1,1,0,1,1]],
+  story:['Baghdad offers tribute in return for keeping its court. Scribes and merchants stay, but payments compete with patronage.',
+   'Couriers carry orders and manuscripts together. Cities debate whether joining the network is worth the tribute.',
+   'The court survives by balancing several patrons. Scholars rely on competing regional routes.',
+   'A common courier system connects the courts. Baghdad survives as a center of learning under close supervision.']
+ },
+ {
+  id:'zheng',title:'Ming fleets stay at sea',step:6,
+  question:'What if the Ming court kept funding long voyages?',
+  facts:'Zheng He commanded voyages linking Ming China with ports in South Asia, Arabia and East Africa.',
+  real:'Voyages end',other:'Funding continues',
+  sites:['Malacca','Calicut','Hormuz','Aden','Malindi'],coords:[[102.25,2.19],[75.78,11.25],[56.46,27.06],[45.03,12.79],[40.12,-3.22]],
+  leaders:['Local shipping','Court fleets'],innovation:'Independent shipping networks',
+  wars:['Straits dispute','Malabar blockade','Gulf customs clash','Aden standoff','Coastal succession'],
+  mod:[-3,13,-22,-14,0],start:[64,46,31,[1,1,1,0,1]],
+  story:['New contracts keep shipyards busy. Port rulers must decide what docking rights to offer the fleets.',
+   'Convoys require supplies across the ocean. Local merchants bargain for space aboard court ships.',
+   'Court contracts anchor a chain of ports. A change in palace priorities could still break it.',
+   'Independent carriers capture much of the trade. The fleets continue as diplomatic missions.']
+ },
+ {
+  id:'daGama',title:'A different landing at Calicut',step:4,
+  question:'What if Portuguese ships accepted local trade rules?',
+  facts:'Da Gama reached Calicut in 1498. Portuguese forces later challenged established Indian Ocean traders.',
+  real:'Armed expansion',other:'Trade by agreement',
+  sites:['Calicut','Cochin','Goa','Diu','Hormuz'],coords:[[75.78,11.25],[76.27,9.97],[73.83,15.5],[70.99,20.71],[56.46,27.06]],
+  leaders:['Portuguese access','Local control'],innovation:'Portuguese navigation charts',
+  wars:['Malabar port clash','Cochin siege','Goa campaign','Gujarat blockade','Hormuz customs dispute'],
+  mod:[-6,4,15,-12,-18],start:[63,48,24,[1,1,1,1,1]],
+  story:['A customs agreement replaces demands for exclusive privileges. Each port can choose its own terms.',
+   'Captains trade sailing information for safe harbor. Merchants dispute whether permits should travel with the ships.',
+   'Local authorities keep control of most harbors. European ships rely on regional brokers.',
+   'Shared permits spread across several ports. Portuguese ships gain regular access without controlling every harbor.']
+ },
+ {
+  id:'ww2',title:'Poland in September 1939',step:1,
+  question:'What if Poland held a southern supply corridor?',
+  facts:'Germany invaded Poland in September 1939. Britain and France declared war. War in Asia was already underway.',
+  real:'Invasion advances',other:'Corridor holds',
+  sites:['Warsaw','Kraków','Lwów','Cernăuți','Constanța'],coords:[[21.01,52.23],[19.94,50.06],[24.03,49.84],[25.94,48.29],[28.63,44.18]],
+  leaders:['Route cut','Supply access'],innovation:'Occupation administration',
+  wars:['Vistula crossing','Kraków rail battle','Eastern rail siege','Bukovina front','Black Sea blockade'],
+  mod:[3,-5,11,-5,-20],start:[78,46,18,[0,1,1,1,1]],
+  story:['A rail corridor stays open toward Romania. The same trains must carry supplies inland and civilians out.',
+   'The route depends on neutral transit agreements and repairs. Holding a station does little if the next bridge is lost.',
+   'Enough stations remain open for relief traffic. The wider war has no predetermined outcome in this local scenario.',
+   'The corridor fragments. Smaller convoys replace through trains, reducing the amount of relief that can get through.']
+ },
+ {
+  id:'suezC',title:'A longer Suez occupation',step:1,
+  question:'What if the invading forces refused to withdraw?',
+  facts:'Egypt nationalized the canal in 1956. Israel, Britain and France attacked, then withdrew under international pressure.',
+  real:'Forces withdraw',other:'Occupation continues',
+  sites:['Port Said','Ismailia','Suez','Cairo','Alexandria'],coords:[[32.3,31.26],[32.27,30.6],[32.55,29.97],[31.24,30.04],[29.92,31.2]],
+  leaders:['Egyptian control','Foreign forces'],innovation:'Civil canal operations',
+  wars:['Port Said clash','Canal campaign','Suez blockade','Delta escalation','Alexandria front'],
+  mod:[0,-3,4,11,10],start:[69,39,26,[1,1,1,0,0]],
+  story:['The occupying forces hold canal positions. Shipowners weigh the cost of a longer voyage around Africa.',
+   'Port workers and pilots become central to negotiations. A military position alone cannot run the canal.',
+   'The canal stays divided. Insurers price in delays and shippers keep alternative routes.',
+   'Egypt recovers most positions. Negotiators can now focus on reopening the waterway.']
+ }
+]

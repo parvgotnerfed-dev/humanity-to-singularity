@@ -7,7 +7,7 @@
 <link rel="icon" href="./assets/sun.svg">
 <link rel="preload" href="./assets/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/east.webp" as="image">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
 <header>
@@ -16,10 +16,12 @@
  <div id="tools" class="row"></div>
 </header>
 <main id="stage">
+ <div id="surface">
  <canvas id="terrain" aria-label="Geographic relief, territories and routes"></canvas>
- <div id="vignette"></div>
  <svg id="lines" aria-hidden="true"></svg>
  <div id="pins"></div>
+ </div>
+ <div id="vignette"></div>
  <section id="epoch"></section>
  <div id="rose" aria-hidden="true"></div>
  <section id="graphbar"></section>
@@ -30,7 +32,13 @@
  <div id="toast" role="status" hidden></div>
 </main>
 <footer id="time"></footer>
+<div id="rotatePrompt" hidden>
+ <div><img src="./assets/sun.svg" alt=""><h2>Explore in landscape</h2>
+ <p id="rotateTip">Turn your phone sideways for a wider view of the atlas.</p>
+ <button class="main full" data-do="landscape">Enter landscape</button>
+ <button class="secondary full" data-do="portrait">Use portrait</button></div>
+</div>
 <dialog id="modal"><div id="sheet"></div></dialog>
 <audio id="music" src="./assets/dusk.mp3" preload="none"></audio>
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=2"></script>
 </body></html>

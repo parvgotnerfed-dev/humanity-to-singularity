@@ -1,3 +1,4 @@
+import {neighborhood,slots} from './connections.mjs'
 import {readFileSync as read} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
@@ -53,4 +54,57 @@ for(let s of scenarios){
   assert([r.tech,r.tension,r.access].every(v=>v>=0&&v<=100))
  }
 }
+// The map and board should scale with the viewport, even for the largest campaigns.
+const full=traverse(db,'ww2',2,'both','all',Infinity)
+assert(!full.truncated&&full.levels.size>149)
+assert(full.levels.has('Q38789'))
+const deep=traverse(db,'ww2',1000,'both','all',Infinity)
+assert(deep.levels.has('sputnik'))
+for(const [id,d] of deep.levels){
+ if(!d)continue
+ const parent=deep.parent.get(id)
+ assert.equal(Math.abs(deep.levels.get(parent)),Math.abs(d)-1)
+ assert(deep.edges.some(e=>d>0?e.from===parent&&e.to===id:e.to===parent&&e.from===id))
+}
+const rails=neighborhood(db,'ww2','all')
+assert(rails[1].some(x=>x.node.id==='cold'))
+assert(rails[0].some(x=>x.node.id==='versailles'))
+assert(neighborhood(db,'ww2','causal').flat().every(({e})=>!'aflh'.includes(e.kind)))
+const big=rails[1].find(x=>x.node.k==='a').node
+const group=neighborhood(db,big.id,'all')
+assert(group[1].length>120)
+assert.equal(group[1].length,db.outgoing.get(big.id).length)
+for(const [w,h] of [[320,411],[390,687],[360,583],[568,214],[667,214],[844,284],[1366,612]]){
+ const plan=slots(w,h)
+ assert(plan.rows>0&&plan.rows<=5)
+ for(const [i,list] of group.entries()){
+  const reached=[]
+  for(let start=0;start<list.length;start+=plan.rows){
+   const visible=list.slice(start,start+plan.rows)
+   reached.push(...visible)
+   const layout=plan.rail(i,visible.length)
+   for(const b of layout.boxes){
+    assert(b.x-b.width/2>=0&&b.x+b.width/2<=w)
+    assert(b.y-b.height/2>=0&&b.y+b.height/2<=h)
+    assert(Math.abs(b.x-plan.center.x)>(b.width+plan.center.width)/2||Math.abs(b.y-plan.center.y)>(b.height+plan.center.height)/2)
+   }
+  }
+  assert.deepEqual(reached,list)
+ }
+}
+assert.equal(new Set(scenarios.map(s=>s.id)).size,scenarios.length)
+assert.equal(scenarios.length,15)
+for(const s of scenarios){
+ assert.equal(s.sites.length,5);assert.equal(s.coords.length,5);assert.equal(s.wars.length,5)
+ for(let a of [0,50,100])for(let alt of [true,false]){
+  const final=simulate(s,alt,10,a)
+  assert.equal(final.log.length,10)
+  assert.deepEqual(final.log.slice(0,3),simulate(s,alt,3,a).log)
+  if(s.story&&alt)assert(s.story.slice(2).includes(final.story))
+ }
+}
+const india=scenarios.find(s=>s.id==='Q2355467')
+assert.equal(db.nodes.get(india.id).y,1764)
+assert.notEqual(simulate(india,true,10,50).story,simulate(india,true,10,100).story)
+assert.deepEqual(simulate(india,true,0).land,[1,1,1,1,1])
 console.log({nodes:db.nodes.size,core:db.core.length,edges:edges.length,steps:db.years.length,scenarios:scenarios.length,challenges:paths.length,maps:Object.keys(arrays[4]).length})

@@ -4,9 +4,13 @@
 
 Discover a historical network from 3300 BCE through 2026. Select Uruk or Harappa, then choose **Advance time**. One newly inspected guided site opens the next period. Zoom in for local records or use the counter under the date to see the whole period. Search looks across eras. Choosing a locked result enters Free Explore with Chronicle progress preserved.
 
-**Causality Web** shows a selected site, incoming links on the left and consequences on the right. Change the radius, direction or context filter. Select a node to make it the new focus. **Trace a chain** presents seven challenges. Use **Sandbox** to compare outcomes at eight turning points. Each covers a small theater with five strategic zones over ten turns.
+**Connections** keeps one entry in focus. Incoming records appear on the left and outgoing records on the right. On narrow phones they appear above and below. Tap an entry to follow it, tap the center to read, and use Back to retrace your path. Page or swipe either group independently. **Browse** searches one step, two steps or the full network. Use **Solid only** to hide context, grouping, local associations and participation. **Trace a chain** offers seven challenges.
 
-Use pinch or wheel to zoom, drag to pan, the arrow keys to change time, plus and minus to zoom, slash to search and Escape to dismiss. **Settings** includes optional background music, volume, motion and local records. The original recording plays through, then varies the order, timing and gaps of its sections. Musical material eventually recurs.
+**Sandbox** lets you play ten turns at 15 turning points. Try India without the British Raj, a different outcome in 1857, Baghdad under a tribute agreement, continued Ming voyages, trade by agreement at Calicut, a Polish supply corridor in 1939 or an extended Suez occupation. The opening facts give historical context. The scores, five zones, speculative conflicts and alternate endings are game mechanics. The gold ticks compare a baseline model at the same turn and diplomatic effort.
+
+Use pinch or wheel to zoom, drag from the map or a marker to pan, the arrow keys to change time, plus and minus to zoom, slash to search and Escape to dismiss. In Connections, up and down page incoming records and left and right page outgoing records. **Reading list** keeps bookmarks, recent entries and a daily suggestion on this device. The introduction appears once and Help remains available in Settings.
+
+On phones, the start button requests fullscreen landscape. Browsers that decline the lock show a rotate prompt. Choose portrait there, on the introduction or in Settings. The speaker toggles the original soundtrack. Playback starts on entry where permitted and retries on interaction when blocked. Settings includes volume, animation and local records. The soundtrack varies the order, timing and gaps of its sections after the first pass.
 
 ## Architecture
 
@@ -15,17 +19,17 @@ The public client has no server database or runtime dependencies. Run `python3 -
 | Layer | Implementation |
 | --- | --- |
 | Guided sites | Each line of [chronicle.txt](data/chronicle.txt) holds a stable ID, signed historical year, longitude, latitude, kind, title, location or actors, short summary and incoming typed edges. The first two records seed discovery. |
-| Index | [engine.mjs](engine.mjs) decodes linked records, maintains forward and reverse adjacency lists, groups points into five-degree cells and indexes entities by ID. The larger datasets load after the playable opening. |
-| Geography | [cartography.mjs](cartography.mjs) projects relief and dated polygons onto Canvas. It uses the latest snapshot at or before the selected date. The opening uses two illustrative zones. The Layers panel gives the snapshot date. |
-| Interface | [app.mjs](app.mjs) shares time, focus, filters and discovery state across Canvas, HTML pins and SVG paths. It renders the visible subset of a breadth-first traversal. Dense secondary branches fold after about 120 extra nodes. Select a grouped record for its full paged list. |
-| Persistence | Local storage keeps the furthest unlocked step, visited IDs, completed challenges, settings and separate exploration cursor. Clearing site data erases progress. No account or analytics. |
-| Simulation | Each pivot provides sites, outcomes and local modifiers. A shared deterministic rule updates access, tension, knowledge spread, open fronts and zone control. Replaying from turn zero makes inputs reversible. Historical records remain immutable. |
+| Index | [engine.mjs](engine.mjs) decodes linked records, maintains forward and reverse adjacency lists, groups points into five-degree cells and indexes entities by ID. The larger datasets load after the playable opening. Indexing yields to input between batches. |
+| Geography | [cartography.mjs](cartography.mjs) projects relief and dated polygons onto Canvas. It uses the latest snapshot at or before the selected date. The opening uses two illustrative zones. The Layers panel gives the snapshot date. Polygon paths are cached and culled outside the padded viewport. While dragging, the browser moves the painted surface. The map repaints on release or at the edge of that buffer. Map names share collision bounds with markers and controls. |
+| Interface | [app.mjs](app.mjs) shares time, focus, filters and discovery state across Canvas, HTML pins and SVG paths. [connections.mjs](connections.mjs) draws up to five direct neighbors per side. The paged search traverses deeper branches on demand and records the path back. |
+| Persistence | Local storage keeps the furthest unlocked step, visited IDs, completed challenges, bookmarks, recent reading, settings and separate exploration cursor. Clearing site data erases progress. No account or analytics. |
+| Simulation | Each pivot provides sites, outcomes and local modifiers. [Seven additional scenarios](data/whatifs.mjs) have distinct starting conditions and branching descriptions. A shared deterministic rule updates access, tension, knowledge spread, open fronts and zone control. Replaying from turn zero makes inputs reversible. Historical records remain immutable. |
 
-## Time and fog
+## Time and discovery
 
 Historical years are signed with no year zero. Arithmetic converts BCE to a continuous ordinal first. The engine starts at 500 years per turn, then sets ceilings of 100, 50, 25 and 10 years as the timeline fills. It halves dense windows of at least 50 years after the initial era when more than seven guided sites would appear. Empty windows extend to the next record. Ticks use equal space on the slider even when they span different numbers of years. Each site belongs to exactly one interval.
 
-Chronicle removes the veil around visited points and exposes local records within the discovery radius at close zoom. Major sites in newly unlocked periods remain discoverable worldwide to avoid a dead end on another continent. A prior visit persists during rewind, but future points do not clear earlier fog. Search, the web and nearby lists can preview future names. Free Explore is independent of the discovery gate.
+Chronicle brightens the area around visited points and exposes local records within the discovery radius at close zoom. Major sites in newly unlocked periods remain discoverable worldwide to avoid a dead end on another continent. A prior visit persists during rewind, but future points do not reveal earlier locations. Search, the web and nearby lists can preview future names. Free Explore is independent of the discovery gate.
 
 ## Scaling the editorial database
 
